@@ -237,7 +237,11 @@ Detalles de `test:e2e`:
 - Variables:
   - `E2E_PASES=escritorio,movil,ingles` elige los pases;
   - `E2E_CAPTURAS=…` cambia la carpeta de las capturas;
-  - `E2E_PUERTO_API` y `E2E_PUERTO_WEB` cambian los puertos.
+  - `E2E_PUERTO_API` y `E2E_PUERTO_WEB` cambian los puertos;
+  - `E2E_PRODUCCION=1` con `E2E_CLAVE=<clave de creación>` recorre lo mismo contra la web publicada
+    (`https://regalo.espora.net`, o `E2E_WEB`) y la API real. Cada pase borra su sorteo al acabar, también si falla
+    (`DELETE /api/organizar`). Pasa la clave por la entrada estándar o el entorno, nunca en la línea de órdenes:
+    `read -r E2E_CLAVE && E2E_PRODUCCION=1 E2E_CLAVE="$E2E_CLAVE" node test/e2e/e2e.js`.
 
 Para probar a mano, `npm run local` arranca lo mismo sin navegador y escribe una clave de creación de usar y tirar.
 Desde el portátil:

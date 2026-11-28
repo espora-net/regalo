@@ -24,10 +24,13 @@ const ESTADO = join(TRABAJO, "estado");
 const CAPTURAS = resolve(process.env.E2E_CAPTURAS ?? join(DIR_API, "test-output", "capturas"));
 const PUERTO_API = Number(process.env.E2E_PUERTO_API ?? 8791);
 const PUERTO_WEB = Number(process.env.E2E_PUERTO_WEB ?? 8792);
-const API = `http://127.0.0.1:${PUERTO_API}`;
-const WEB = `http://127.0.0.1:${PUERTO_WEB}`;
 const API_PRODUCCION = "https://regalo-api.carlos-hm.workers.dev";
-const CLAVE = `e2e-${randomBytes(12).toString("hex")}`;
+// Producción (E2E_PRODUCCION=1): la web publicada y la API real, con la clave de creación en E2E_CLAVE.
+// Cada pase borra su sorteo al terminar, también si falla.
+const PRODUCCION = process.env.E2E_PRODUCCION === "1";
+const API = PRODUCCION ? API_PRODUCCION : `http://127.0.0.1:${PUERTO_API}`;
+const WEB = PRODUCCION ? (process.env.E2E_WEB ?? "https://regalo.espora.net") : `http://127.0.0.1:${PUERTO_WEB}`;
+const CLAVE = PRODUCCION ? (process.env.E2E_CLAVE ?? "") : `e2e-${randomBytes(12).toString("hex")}`;
 const WRANGLER = join(DIR_API, "node_modules", ".bin", "wrangler");
 const ENTORNO = { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false", NO_COLOR: "1" };
 const RE_401 = /status of 401/;
@@ -114,6 +117,15 @@ async function arrancaApi() {
 }
 
 // ---------- Un pase completo ----------
+
+let organizando = null;
+
+async function borraPorApi(enlace) {
+  const token = /#o=([A-Za-z0-9_-]{43})$/.exec(enlace)?.[1];
+  if (!token) return;
+  const r = await fetch(`${API}/api/organizar`, { method: "DELETE", headers: { "x-regalo-organizador": token, origin: WEB } });
+  console.log(`  · limpieza: DELETE /api/organizar → ${r.status}`);
+}
 
 async function pase(navegador, p) {
   const tx = (clave, params) => t(clave, params, p.lengua);
@@ -222,6 +234,7 @@ async function pase(navegador, p) {
   const [enlaceOrg, enlaceInv] = await org.locator("input.enlace").evaluateAll((xs) => xs.map((x) => x.value));
   token(enlaceOrg);
   token(enlaceInv);
+  organizando = enlaceOrg;
   assert.ok(enlaceOrg.includes("#o=") && enlaceInv.includes("#i="));
   if (p.copia) {
     await org.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: WEB });
@@ -368,11 +381,12 @@ async function pase(navegador, p) {
     paso("portada con los sorteos guardados; enlace incompleto");
   }
 
-  if (p.borra) {
+  if (p.borra || PRODUCCION) {
     await org.getByRole("button", { name: tx("org.borrar"), exact: true }).click();
     await org.locator("#dialogo[open]").waitFor();
     await org.locator('#dialogo [data-respuesta="si"]').click();
     await titulo(org, tx("inicio.titulo"));
+    organizando = null;
     permitidos = [RE_401];
     const pagina = personas[1].pagina;
     await pagina.reload();
@@ -397,9 +411,15 @@ let web;
 let navegador;
 let fallos = 0;
 try {
-  preparaWeb();
-  web = await servidorWeb();
-  apiLocal = await arrancaApi();
+  if (PRODUCCION) {
+    assert.ok(CLAVE.length >= 20, "falta E2E_CLAVE (la clave de creación de producción)");
+    if (SERVIR) throw new Error("--servir no tiene sentido con E2E_PRODUCCION=1");
+    console.log(`Producción: ${WEB} → ${API}`);
+  } else {
+    preparaWeb();
+    web = await servidorWeb();
+    apiLocal = await arrancaApi();
+  }
   if (SERVIR) {
     console.log(`Web: ${WEB}/\nAPI: ${API}\nClave de creación (local, de usar y tirar): ${CLAVE}\nCtrl+C para parar.`);
     await new Promise((ok) => {
@@ -419,6 +439,11 @@ try {
       } catch (err) {
         fallos++;
         console.error(`✖ ${p.nombre}:`, err);
+      } finally {
+        if (organizando) {
+          await borraPorApi(organizando).catch((e) => console.error("  · limpieza fallida:", e.message));
+          organizando = null;
+        }
       }
     }
   }
