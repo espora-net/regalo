@@ -250,7 +250,17 @@ async function estadoOrganizador(env, evento, token) {
 
 // ---------- Manejadores ----------
 
-const salud = () => json({ ok: true, version: VERSION });
+// Comprueba también que D1 responde y tiene las tablas (migraciones aplicadas) y si hay clave de creación.
+async function salud(_request, env) {
+  let bd = false;
+  try {
+    await env.DB.prepare("SELECT 1 FROM eventos LIMIT 1").all();
+    bd = true;
+  } catch {
+    bd = false;
+  }
+  return json({ ok: bd, version: VERSION, bd, creacion: Boolean(env.CLAVE_CREADOR) }, bd ? 200 : 503);
+}
 
 async function creaEvento(request, env) {
   if (!env.CLAVE_CREADOR) throw new ErrorHttp(503, "Ahora mismo no se pueden crear sorteos: falta configurar la clave de creación.", { codigo: "sin_clave" });

@@ -168,7 +168,7 @@ traduce. Los tokens van en las cabeceras `X-Regalo-Creador`, `X-Regalo-Organizad
 
 | Método y ruta | Para qué |
 | --- | --- |
-| `GET /api/salud` | Comprobar que la API responde |
+| `GET /api/salud` | Comprobar que la API responde: `bd` dice si D1 tiene las tablas (migraciones aplicadas; si no, 503) y `creacion` si está puesta la clave de creación |
 | `POST /api/eventos` | Crear un sorteo (clave de creación) |
 | `GET`, `PATCH`, `DELETE /api/organizar` | Ver, cambiar o borrar el sorteo (organización) |
 | `POST /api/organizar/participantes` | Añadir a alguien a mano |

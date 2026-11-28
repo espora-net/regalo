@@ -89,7 +89,7 @@ describe("salud y rutas", () => {
   it("GET /api/salud responde con la versión y cabeceras de seguridad", async () => {
     const r = await pide("GET", "/api/salud");
     expect(r.estado).toBe(200);
-    expect(r.datos).toEqual({ ok: true, version: expect.any(String) });
+    expect(r.datos).toEqual({ ok: true, version: expect.any(String), bd: true, creacion: true });
     expect(r.cabeceras.get("cache-control")).toBe("no-store");
     expect(r.cabeceras.get("x-content-type-options")).toBe("nosniff");
     expect(r.cabeceras.get("referrer-policy")).toBe("no-referrer");
