@@ -1,0 +1,70 @@
+name: Desplegar la API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "web/js/cripto.js"
+      - "web/js/sorteo.js"
+      - "web/js/normaliza.js"
+      - ".github/workflows/api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api
+  cancel-in-progress: false
+
+env:
+  API_URL: https://regalo-api.carlos-hm.workers.dev
+
+jobs:
+  pruebas:
+    uses: ./.github/workflows/pruebas.yml
+
+  desplegar:
+    name: Migraciones D1 y Worker
+    needs: pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: cloudflare
+      url: ${{ env.API_URL }}/api/salud
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Instalar dependencias
+        working-directory: api
+        run: npm ci
+
+      - name: Aplicar migraciones y desplegar
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: api
+          wranglerVersion: "4.169.0"
+          commands: |
+            d1 migrations apply regalo --remote
+            deploy
+
+      - name: Comprobar que responde
+        run: |
+          for intento in 1 2 3 4 5 6; do
+            if respuesta=$(curl -fsS --max-time 10 "$API_URL/api/salud"); then
+              echo "$respuesta"
+              echo "$respuesta" | grep -q '"ok":true' && exit 0
+            fi
+            sleep 5
+          done
+          echo "La API no responde en $API_URL/api/salud" >&2
+          exit 1

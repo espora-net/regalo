@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://regalo-api.carlos-hm.workers.dev; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Regalo · amigo invisible</title>
+<meta name="description" content="El amigo invisible de la familia: cada cual entra con su enlace, ve a quién le regala y apunta sus ideas. Nadie, ni quien organiza, puede ver las parejas.">
+<meta name="theme-color" content="#fafcfb">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="estilo/fuentes/newsreader-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="estilo/fuentes/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo/espora.css">
+<link rel="stylesheet" href="regalo.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="cabecera">
+  <a class="marca" href="#" data-t-atributos="aria-label:cabecera.marca">
+    <svg class="espora" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <circle cx="16" cy="16" r="3.4"/>
+      <g opacity=".85"><circle cx="16" cy="7.5" r="1.7"/><circle cx="22" cy="10" r="1.7"/><circle cx="24.5" cy="16" r="1.7"/><circle cx="22" cy="22" r="1.7"/><circle cx="16" cy="24.5" r="1.7"/><circle cx="10" cy="22" r="1.7"/><circle cx="7.5" cy="16" r="1.7"/><circle cx="10" cy="10" r="1.7"/></g>
+      <g opacity=".55"><circle cx="19.6" cy="3.6" r="1"/><circle cx="28.4" cy="12.4" r="1"/><circle cx="28.4" cy="19.6" r="1"/><circle cx="19.6" cy="28.4" r="1"/><circle cx="12.4" cy="28.4" r="1"/><circle cx="3.6" cy="19.6" r="1"/><circle cx="3.6" cy="12.4" r="1"/><circle cx="12.4" cy="3.6" r="1"/></g>
+    </svg>
+    <span>regalo</span>
+  </a>
+  <p class="lema" data-t="cabecera.lema">El amigo invisible de la familia</p>
+  <div class="idiomas" role="group" data-t-atributos="aria-label:cabecera.idioma">
+    <button type="button" data-idioma="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-idioma="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
+</header>
+
+<main id="contenido" tabindex="-1">
+  <noscript><p class="error">Regalo necesita JavaScript para cifrar y descifrar los sorteos en tu navegador. · Regalo needs JavaScript to encrypt and decrypt the draws in your browser.</p></noscript>
+</main>
+
+<div id="avisos" class="avisos" role="status" aria-live="polite" hidden></div>
+
+<dialog id="dialogo" class="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-texto">
+  <h2 id="dialogo-titulo"></h2>
+  <div id="dialogo-texto"></div>
+  <div class="acciones">
+    <button type="button" class="secundario" data-respuesta="no" data-t="comun.cancelar">Cancelar</button>
+    <button type="button" data-respuesta="si" data-t="comun.aceptar">Aceptar</button>
+  </div>
+</dialog>
+
+<footer class="pie">
+  <div class="pie-texto"><p>Regalo · <a href="https://www.espora.net">espora</a></p><p data-t="pie.sin_anuncios">Sin anuncios ni rastreadores</p></div>
+  <picture class="pie-grabado">
+    <source type="image/avif" srcset="estilo/pie/plaza-cervantes-640.avif 640w, estilo/pie/plaza-cervantes-1024.avif 1024w, estilo/pie/plaza-cervantes-1536.avif 1536w" sizes="100vw">
+    <source type="image/webp" srcset="estilo/pie/plaza-cervantes-640.webp 640w, estilo/pie/plaza-cervantes-1024.webp 1024w, estilo/pie/plaza-cervantes-1536.webp 1536w" sizes="100vw">
+    <img src="estilo/pie/plaza-cervantes-1024.jpg" srcset="estilo/pie/plaza-cervantes-640.jpg 640w, estilo/pie/plaza-cervantes-1024.jpg 1024w, estilo/pie/plaza-cervantes-1536.jpg 1536w" sizes="100vw" width="1536" height="922" alt="Grabado en tinta azul de la plaza de Cervantes de Alcalá de Henares: la estatua de Cervantes, el quiosco de la música, la torre de Santa María y cigüeñas en sus nidos y en vuelo." data-t-atributos="alt:pie.grabado_alt" loading="lazy" decoding="async">
+  </picture>
+  <p class="pie-credito"><span data-t="pie.credito">Grabado a partir de una foto de</span> <a href="https://commons.wikimedia.org/wiki/File:Alcal%C3%A1_de_Henares_(RPS_08-11-2014)_Plaza_de_Cervantes.png">Raimundo Pastor</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" data-t-atributos="href:pie.licencia_url">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

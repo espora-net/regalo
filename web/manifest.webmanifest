@@ -1,0 +1,12 @@
+{
+  "name": "Regalo · amigo invisible",
+  "short_name": "Regalo",
+  "description": "El amigo invisible de la familia, de espora.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafcfb",
+  "theme_color": "#fafcfb",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,25 @@
+name = "regalo-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "regalo"
+# Identificador real de la base de datos D1 (sale de `wrangler d1 create regalo`).
+database_id = "80d17ed7-04e0-4cbf-9604-6f7edd43f10d"
+migrations_dir = "migrations"
+
+# Limpieza diaria de los sorteos caducados (03:17 UTC).
+[triggers]
+crons = ["17 3 * * *"]
+
+[vars]
+ORIGENES = "https://regalo.espora.net,https://espora-net.github.io"
+
+# Sin registros persistentes de las peticiones: para depurar, `wrangler tail`.
+[observability]
+enabled = false
+
+# CLAVE_CREADOR no va aquí: es un secreto (`wrangler secret put CLAVE_CREADOR`).

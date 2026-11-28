@@ -1,0 +1,57 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Unitarias, integración y navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas unitarias
+        run: npm run test:unidad
+
+      - name: Pruebas de integración (workerd + D1 local)
+        run: npm run test:integracion
+
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Pruebas de navegador (escritorio, móvil e inglés)
+        run: npm run test:e2e
+
+      - name: Guardar capturas y registro de wrangler
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-e2e
+          path: |
+            api/test-output/capturas/
+            api/.e2e/wrangler.log
+          if-no-files-found: ignore
+          retention-days: 7

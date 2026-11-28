@@ -1,0 +1,113 @@
+/* espora · estilo público (www.espora.net, regalo.espora.net).
+   El de Inicio en casa, sin depender de ella: papel, tinta azul, serif y el grabado de la plaza de Cervantes al pie.
+   Se copia igual en cada sitio (no hay CDN común): estilo/espora.css, estilo/fuentes/ y estilo/pie/. */
+
+@font-face { font-family: "Newsreader"; src: url(fuentes/newsreader-normal.woff2) format("woff2");
+  font-weight: 300 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url(fuentes/newsreader-italic.woff2) format("woff2");
+  font-weight: 300 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(fuentes/instrument-serif-normal.woff2) format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url(fuentes/instrument-serif-italic.woff2) format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap; }
+
+:root {
+  --papel: #fafcfb; --tinta: #173a55; --suave: #51697a; --acento: #2b6088; --linea: #dce5e9;
+  --hoja: #ffffff; --aviso: #8a3b12; --bien: #2f6a43;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --titular: "Instrument Serif", "Newsreader", Georgia, serif;
+  --ancho: 68rem; --radio: .35rem;
+  --grano: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--papel); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+body {
+  margin: 0; min-height: 100svh; display: flex; flex-direction: column;
+  background: var(--grano) var(--papel); color: var(--tinta);
+  font: 400 1.0625rem/1.55 var(--serif);
+  font-optical-sizing: auto; font-variant-numeric: oldstyle-nums proportional-nums;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased;
+}
+main { flex: 1 0 auto; width: min(100% - 2.5rem, var(--ancho)); margin: 0 auto; }
+a { color: var(--acento); text-underline-offset: .18em; text-decoration-thickness: from-font; }
+a:hover { color: var(--tinta); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 2px; }
+img { max-width: 100%; height: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabecera: la marca «espora» en minúsculas, como en Inicio. */
+.cabecera {
+  width: min(100% - 2.5rem, var(--ancho)); margin: 0 auto; padding: 2.2rem 0 1rem;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.6rem;
+}
+.marca { font: 400 2.4rem/1 var(--titular); letter-spacing: -.01em; color: var(--tinta); text-decoration: none; }
+.marca em { font-style: italic; color: var(--acento); }
+.lema { color: var(--suave); font-style: italic; margin: 0; }
+.menu { display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; margin-left: auto; padding: 0; list-style: none; }
+.menu a { color: var(--suave); text-decoration: none; }
+.menu a:hover, .menu a[aria-current="page"] { color: var(--tinta); text-decoration: underline; }
+
+h1, h2, h3 { font-family: var(--titular); font-weight: 400; line-height: 1.1; letter-spacing: -.005em; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); margin: 1.2rem 0 .6rem; }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); margin: 2.4rem 0 .6rem; }
+h3 { font-size: 1.45rem; margin: 1.6rem 0 .4rem; }
+p, li { text-wrap: pretty; }
+.entrada { font-size: 1.2rem; color: var(--suave); max-width: 40rem; }
+.nota { color: var(--suave); font-size: .92rem; }
+small, .menudo { font-size: .85rem; color: var(--suave); }
+hr { border: 0; border-top: 1px solid var(--linea); margin: 2rem 0; }
+blockquote { margin: 1.5rem 0; padding: .2rem 0 .2rem 1.2rem; border-left: 2px solid var(--acento); font-style: italic; }
+blockquote cite { display: block; margin-top: .4rem; font-style: normal; color: var(--suave); font-size: .92rem; }
+
+/* Tarjetas y rejillas */
+.rejilla { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+.tarjeta {
+  background: color-mix(in srgb, var(--hoja) 70%, transparent); border: 1px solid var(--linea); border-radius: var(--radio);
+  padding: 1.1rem 1.25rem;
+}
+.tarjeta h3 { margin-top: 0; }
+
+/* Formularios y botones */
+label { display: block; font-weight: 500; margin: .9rem 0 .3rem; }
+input[type="text"], input[type="date"], input[type="number"], input[type="password"], input[type="url"], textarea, select {
+  width: 100%; font: inherit; color: var(--tinta); background: var(--hoja);
+  border: 1px solid #b8c8d2; border-radius: var(--radio); padding: .55rem .7rem;
+}
+textarea { min-height: 6rem; resize: vertical; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--acento); outline-offset: 1px; border-color: var(--acento); }
+.boton, button {
+  font: 500 1rem/1.2 var(--serif); color: var(--papel); background: var(--tinta); border: 1px solid var(--tinta);
+  border-radius: var(--radio); padding: .6rem 1.1rem; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.boton:hover, button:hover { background: var(--acento); border-color: var(--acento); color: var(--papel); }
+.boton.secundario, button.secundario { background: transparent; color: var(--tinta); border-color: #b8c8d2; }
+.boton.secundario:hover, button.secundario:hover { border-color: var(--tinta); }
+button[disabled] { opacity: .5; cursor: not-allowed; }
+.aviso { color: var(--aviso); }
+.bien { color: var(--bien); }
+
+/* Pie: el grabado de la plaza de Cervantes (Alcalá de Henares), con sus cigüeñas. */
+.pie { margin-top: 3rem; position: relative; }
+.pie-texto {
+  width: min(100% - 2.5rem, var(--ancho)); margin: 0 auto; position: relative; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; justify-content: space-between; color: var(--suave); font-size: .9rem;
+}
+.pie-texto p { margin: 0; }
+.pie-texto a { color: inherit; }
+.pie-grabado { display: block; margin-top: -2.5rem; pointer-events: none; }
+.pie-grabado img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1536 / 922;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+}
+.pie-credito { position: absolute; right: .8rem; bottom: .5rem; margin: 0; font-size: .72rem; color: var(--suave);
+  background: color-mix(in srgb, var(--papel) 82%, transparent); padding: .1rem .4rem; border-radius: 2px; }
+.pie-credito a { color: inherit; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aparece { animation: aparece .6s ease both; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
+}
+@media print { .pie-grabado, .menu { display: none; } body { background: #fff; } }

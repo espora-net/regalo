@@ -1,0 +1,14 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+credenciales-*.txt
+.DS_Store
+
+# Pruebas
+api/.e2e/
+api/test-output/
+test-results/
+playwright-report/
+coverage/
+*.log
