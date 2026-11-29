@@ -1,6 +1,6 @@
 /* espora · estilo público (www.espora.net, regalo.espora.net).
-   El de Inicio en casa, sin depender de ella: papel, tinta azul, serif y el grabado de la plaza de Cervantes al pie.
-   Se copia igual en cada sitio (no hay CDN común): estilo/espora.css, estilo/fuentes/ y estilo/pie/. */
+   El de Inicio en casa, sin depender de ella: papel, tinta verde, serif y la plaza de Cervantes viva al pie.
+   Se copia igual en cada sitio (no hay CDN común): espora.css, plaza.js, fuentes/, pie/ y plaza/. */
 
 @font-face { font-family: "Newsreader"; src: url(fuentes/newsreader-normal.woff2) format("woff2");
   font-weight: 300 600; font-style: normal; font-display: swap; }
@@ -12,7 +12,8 @@
   font-weight: 400; font-style: italic; font-display: swap; }
 
 :root {
-  --papel: #fafcfb; --tinta: #173a55; --suave: #51697a; --acento: #2b6088; --linea: #dce5e9;
+  --papel: #fafbf5; --tinta: #244b38; --suave: #5a705c; --acento: #376b4b; --linea: #dce4d5;
+  --borde: #b7c8b3; --sombra: 36 75 56;
   --hoja: #ffffff; --aviso: #8a3b12; --bien: #2f6a43;
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --titular: "Instrument Serif", "Newsreader", Georgia, serif;
@@ -73,7 +74,7 @@ blockquote cite { display: block; margin-top: .4rem; font-style: normal; color: 
 label { display: block; font-weight: 500; margin: .9rem 0 .3rem; }
 input[type="text"], input[type="date"], input[type="number"], input[type="password"], input[type="url"], textarea, select {
   width: 100%; font: inherit; color: var(--tinta); background: var(--hoja);
-  border: 1px solid #b8c8d2; border-radius: var(--radio); padding: .55rem .7rem;
+  border: 1px solid var(--borde); border-radius: var(--radio); padding: .55rem .7rem;
 }
 textarea { min-height: 6rem; resize: vertical; }
 input:focus, textarea:focus, select:focus { outline: 2px solid var(--acento); outline-offset: 1px; border-color: var(--acento); }
@@ -82,7 +83,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--acento); ou
   border-radius: var(--radio); padding: .6rem 1.1rem; cursor: pointer; text-decoration: none; display: inline-block;
 }
 .boton:hover, button:hover { background: var(--acento); border-color: var(--acento); color: var(--papel); }
-.boton.secundario, button.secundario { background: transparent; color: var(--tinta); border-color: #b8c8d2; }
+.boton.secundario, button.secundario { background: transparent; color: var(--tinta); border-color: var(--borde); }
 .boton.secundario:hover, button.secundario:hover { border-color: var(--tinta); }
 button[disabled] { opacity: .5; cursor: not-allowed; }
 .aviso { color: var(--aviso); }
@@ -106,8 +107,37 @@ button[disabled] { opacity: .5; cursor: not-allowed; }
   background: color-mix(in srgb, var(--papel) 82%, transparent); padding: .1rem .4rem; border-radius: 2px; }
 .pie-credito a { color: inherit; }
 
+.plaza { position: relative; isolation: isolate; aspect-ratio: 1536 / 922; pointer-events: none; }
+.plaza .pie-grabado { margin: 0; }
+.plaza canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 14%); }
+.plaza[data-lista] canvas { visibility: visible; }
+.plaza[data-lista] .pie-grabado { opacity: 0; }
+.plaza-barra {
+  width: min(100% - 2.5rem, var(--ancho)); margin: .8rem auto 0; position: relative; z-index: 2;
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1.2rem;
+  color: var(--suave); font-size: .82rem;
+}
+.plaza-estado { margin: 0; font-style: italic; }
+.plaza-opciones { display: flex; align-items: baseline; gap: .2rem 1rem; }
+button.plaza-pausa {
+  padding: .5rem .1rem; min-height: 2.75rem; border: 0; border-radius: 0;
+  background: transparent; color: var(--suave); font: inherit; text-decoration: underline; text-underline-offset: .2em;
+}
+button.plaza-pausa:hover { color: var(--tinta); background: transparent; }
+button.plaza-pausa:disabled { opacity: 1; text-decoration: none; cursor: default; }
+.plaza-detalle { position: relative; font-size: .82rem; }
+.plaza-detalle summary { cursor: pointer; padding: .5rem 0; min-height: 2.75rem; }
+.plaza-detalle p {
+  position: absolute; top: 100%; right: 0; z-index: 3; margin: 0; padding: .9rem 1rem;
+  width: min(29rem, 100vw - 2.5rem); background: var(--papel); color: var(--tinta);
+  border: 1px solid var(--borde); box-shadow: 0 7px 24px rgb(var(--sombra) / .12); border-radius: var(--radio);
+}
+.plaza-barra[data-error] .plaza-estado { color: var(--aviso); }
+
 @media (prefers-reduced-motion: no-preference) {
   .aparece { animation: aparece .6s ease both; }
   @keyframes aparece { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
 }
-@media print { .pie-grabado, .menu { display: none; } body { background: #fff; } }
+@media print { .pie-grabado, .plaza, .plaza-barra, .menu { display: none; } body { background: #fff; } }

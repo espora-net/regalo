@@ -36,6 +36,9 @@ jobs:
       - name: Pruebas unitarias
         run: npm run test:unidad
 
+      - name: Cielo, estaciones y cigüeñas
+        run: node --test ../pruebas/plaza.test.mjs
+
       - name: Pruebas de integración (workerd + D1 local)
         run: npm run test:integracion
 
@@ -45,6 +48,19 @@ jobs:
       - name: Pruebas de navegador (escritorio, móvil e inglés)
         run: npm run test:e2e
 
+      - name: Paisaje compartido (estaciones, noche, pausa y móvil)
+        run: |
+          mkdir -p test-output
+          python3 -m http.server 8799 --bind 127.0.0.1 --directory ../web > test-output/plaza-servidor.log 2>&1 &
+          servidor=$!
+          trap 'kill "$servidor"' EXIT
+          for intento in 1 2 3 4 5; do
+            if curl -fs http://127.0.0.1:8799/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8799/ > /dev/null
+          BASE=http://127.0.0.1:8799 PAGINA=/ node ../pruebas/plaza-browser.mjs
+
       - name: Guardar capturas y registro de wrangler
         if: always()
         uses: actions/upload-artifact@v7
@@ -52,6 +68,8 @@ jobs:
           name: capturas-e2e
           path: |
             api/test-output/capturas/
+            api/test-output/plaza/
+            api/test-output/plaza-servidor.log
             api/.e2e/wrangler.log
           if-no-files-found: ignore
           retention-days: 7

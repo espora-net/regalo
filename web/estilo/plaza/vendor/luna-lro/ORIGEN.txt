@@ -1,0 +1,25 @@
+Textura lunar: NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720).
+Autor de la visualizacion: Ernie Wright. Datos: LRO / LROC y LOLA, NASA/GSFC/ASU.
+
+Fuente y explicacion:
+https://svs.gsfc.nasa.gov/4720/
+Mapa de albedo natural, version 2025, centrado en longitud 0:
+https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg
+
+Uso: NASA SVS declara su contenido de dominio publico salvo indicacion expresa;
+este mapa no indica una excepcion. No implica patrocinio ni aval de NASA.
+https://svs.gsfc.nasa.gov/help/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+Derivado local: imagen RGB 1024x512, WebP calidad 88, filtro Lanczos.
+SHA-256 del JPG original: f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170
+SHA-256 del WebP: d167c3142ae59d5a45bc121d219e4325e9057be53bdb1296a2f9a57945a7b636
+Reutilizado sin cambios del cielo de Inicio. No necesita regenerarse al publicar.
+Conversion original: Pillow, convert("RGB"), resize((1024, 512), LANCZOS),
+save("albedo.webp", quality=88, method=6).
+
+El mapa no contiene una fase precalculada. luna.js proyecta el albedo sobre una
+esfera y aplica la iluminacion calculada por astronomia.js para cada instante.
+La orientacion del polo sigue al observador; la libracion de la textura es
+geocentrica (sin la correccion topocentrica de hasta aproximadamente un grado).
+No se simulan las sombras del relieve de cada crater ni eclipses lunares.

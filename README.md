@@ -150,7 +150,7 @@ regalo/
 │   ├── index.html            Una sola página con rutas en el fragmento: #, #crear, #o=…, #i=…, #p=…
 │   ├── config.js             Dirección de la API
 │   ├── regalo.css            Estilos propios (sobre, lacre, organización…)
-│   ├── estilo/               Estilo común de espora (no se toca aquí), fuentes y grabado del pie
+│   ├── estilo/               Kit común: tinta verde, fuentes, grabado y escena de la plaza
 │   └── js/
 │       ├── cripto.js         HKDF, AES-GCM, ECDH/ECIES (compartido con el Worker)
 │       ├── sorteo.js         Desarreglo con exclusiones (compartido con el Worker)
@@ -166,11 +166,14 @@ regalo/
 │   ├── test/integracion/     vitest dentro de workerd con D1 local
 │   ├── test/e2e/             Playwright (Chromium) contra wrangler dev y la web
 │   └── wrangler.toml
+├── arte/                     Maestro y cartel del grabado, generador con Pillow
+├── pruebas/                  Pruebas del cielo, estaciones, cigüeñas y navegador
 └── .github/workflows/        pruebas.yml, api.yml, pages.yml
 ```
 
-La web no tiene dependencias ni paso de compilación. El Worker importa los módulos compartidos de `web/js/` y wrangler
-los empaqueta al desplegar.
+La web no necesita instalar paquetes ni compilar. El motor astronómico, el catálogo estelar y la textura lunar van
+incluidos y se sirven desde el mismo origen. El Worker importa los módulos compartidos de `web/js/` y wrangler los
+empaqueta al desplegar; la escena del pie no forma parte de la API.
 
 ### API
 
@@ -267,7 +270,49 @@ ssh -L 8791:127.0.0.1:8791 -L 8792:127.0.0.1:8792 mac-mini
 # y abre http://127.0.0.1:8792/
 ```
 
-GitHub Actions pasa las tres tandas de pruebas en cada push y en cada pull request (`pruebas.yml`).
+GitHub Actions pasa esas pruebas y las del paisaje en cada push y en cada pull request (`pruebas.yml`).
+
+### Paisaje compartido con espora.net
+
+El kit de `web/estilo/` es el origen de las copias de Regalo y de www.espora.net. Se mantiene idéntico en ambos;
+`regalo.css` y `web.css` siguen siendo propios de cada sitio. El verde cambia la interfaz y el grabado, no el lacre rojo,
+los errores, las obras de arte ni las portadas.
+
+La plaza mira al sur. Sol, Luna y estrellas se calculan para sus coordenadas públicas; los astros al norte, bajo el
+horizonte o detrás de los edificios no se fuerzan a aparecer. Las cigüeñas vuelan con alas articuladas y regresan a
+las plataformas de sus nidos, no a las agujas; de noche descansan con la cabeza recogida. Los plátanos de paseo y
+los rosales tienen brotación, copas, flores y caída gradual de hojas. Es una ilustración estacional, no meteorología
+ni un censo de aves. Fuentes, licencias y detalles: [`web/estilo/plaza/ORIGEN.md`](web/estilo/plaza/ORIGEN.md).
+
+El pie tiene **Pausar/Animar paisaje** y **Sobre el paisaje**, también en inglés. Se carga cerca de la pantalla, se
+suspende fuera de ella y con la pestaña oculta, y respeta el movimiento reducido. Si no hay JavaScript o falla la
+carga, se conserva un grabado estático. La escena no lee ni modifica sorteos, enlaces, claves o ideas.
+
+Pruebas en la máquina de desarrollo, desde la raíz de Regalo:
+
+```sh
+node --test pruebas/plaza.test.mjs
+python3 -m http.server 8799 --bind 127.0.0.1 --directory web
+# En otra terminal; cerrar el servidor anterior al terminar:
+BASE=http://127.0.0.1:8799 PAGINA=/ node pruebas/plaza-browser.mjs
+```
+
+El navegador usa el Playwright de `api/`, ya instalado con las pruebas anteriores. Deja las estaciones y el resultado
+en `api/test-output/plaza/`. `BASE` y `PAGINA` permiten comprobar también espora.net sin cambiar el código.
+
+Los maestros están fuera de `web/`. Para regenerar los recursos, en la máquina de desarrollo, no en el cliente web:
+
+```sh
+python3 -m venv .venv-arte
+.venv-arte/bin/pip install -r arte/requirements.txt
+.venv-arte/bin/python arte/preparar-plaza.py
+```
+
+Para actualizar el cartel tras un cambio visual, con el servidor de la web abierto, ejecutar
+`BASE=http://127.0.0.1:8799 PAGINA=/ POSTER=1 node pruebas/plaza-browser.mjs`, copiar
+`api/test-output/plaza/plaza-poster.png` a `arte/plaza-poster.png` y volver a ejecutar el generador. Este extrae
+la máscara **del maestro limpio**, no del cartel con aves y hojas. Copiar después el kit a espora.net y publicar
+ambos repositorios. El entorno `.venv-arte/` no se versiona.
 
 ## Despliegue
 
@@ -321,8 +366,11 @@ Pages publica en paralelo a las pruebas, no espera su resultado: pásalas antes 
   [Raimundo Pastor](https://commons.wikimedia.org/wiki/File:Alcal%C3%A1_de_Henares_(RPS_08-11-2014)_Plaza_de_Cervantes.png),
   con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). El grabado se comparte con la
   misma licencia.
+- Cielo: Astronomy Engine (Don Cross, MIT), catálogo HYG 4.1 (David Nash, CC BY-SA 4.0) y albedo lunar LRO/LROC
+  NASA/GSFC/ASU (dominio público salvo excepción, sin aval de NASA). Atribuciones y licencias completas en
+  [`web/estilo/plaza/ORIGEN.md`](web/estilo/plaza/ORIGEN.md).
 
 ## Licencia
 
-El código es [MIT](LICENSE) © 2026 carloshm. El grabado del pie es CC BY-SA 4.0 y las fuentes son OFL 1.1 (ver
-*Créditos*).
+El código propio es [MIT](LICENSE) © 2026 carloshm. El grabado y el catálogo HYG son CC BY-SA 4.0; las fuentes son
+OFL 1.1. Los recursos incluidos conservan sus licencias (ver *Créditos*).

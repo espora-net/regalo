@@ -1,12 +1,12 @@
 /* Regalo · lo propio de esta web, encima de estilo/espora.css (que no se toca: es común a todo espora).
-   Tinta azul y papel como en el resto; el rojo del lacre solo para el sobre y el sorteo. */
+   Tinta verde y papel como en el resto; el rojo del lacre solo para el sobre y el sorteo. */
 
 :root {
   --lacre: #9b2f2f;
   --lacre-oscuro: #7a2323;
   --sobre: #f6f1e6;
   --sobre-sombra: #ebe2cf;
-  --tinta-suave: rgba(23, 58, 85, .28);
+  --tinta-suave: rgb(var(--sombra) / .28);
 }
 
 [hidden] { display: none !important; }
@@ -55,7 +55,7 @@ h1:focus, h2:focus, h3:focus { outline: none; }
 .tarjeta { margin: 1.4rem 0; }
 .tarjeta > h2:first-child, .tarjeta > h3:first-child { margin-top: 0; }
 .tarjeta > :last-child { margin-bottom: 0; }
-.destacada { background: var(--hoja); border-color: var(--acento); border-left-width: 4px; box-shadow: 0 10px 30px -22px rgba(23, 58, 85, .6); }
+.destacada { background: var(--hoja); border-color: var(--acento); border-left-width: 4px; box-shadow: 0 10px 30px -22px rgb(var(--sombra) / .6); }
 .guardalo strong { color: var(--tinta); }
 .aviso-suave { border-left: 4px solid var(--acento); }
 .cerrado { border-left: 4px solid var(--suave); }
@@ -96,12 +96,12 @@ button[aria-busy="true"] { cursor: progress; }
 .casilla label { margin: 0; font-weight: 400; }
 .casilla input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--acento); margin: 0; flex: none; }
 .interruptor input[role="switch"] {
-  appearance: none; width: 2.8rem; height: 1.6rem; border-radius: 99px; background: #c3d0d8; position: relative; cursor: pointer;
+  appearance: none; width: 2.8rem; height: 1.6rem; border-radius: 99px; background: #c7d2c1; position: relative; cursor: pointer;
   transition: background .2s ease;
 }
 .interruptor input[role="switch"]::before {
   content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgba(23, 58, 85, .35); transition: transform .2s ease;
+  box-shadow: 0 1px 2px rgb(var(--sombra) / .35); transition: transform .2s ease;
 }
 .interruptor input[role="switch"]:checked { background: var(--acento); }
 .interruptor input[role="switch"]:checked::before { transform: translateX(1.2rem); }
@@ -121,9 +121,9 @@ select { appearance: auto; }
 /* Diálogo de confirmación */
 .dialogo {
   width: min(100% - 2rem, 30rem); padding: 1.5rem 1.6rem 1.3rem; border: 1px solid var(--linea); border-radius: .5rem;
-  background: var(--papel); color: var(--tinta); box-shadow: 0 30px 60px -30px rgba(23, 58, 85, .55);
+  background: var(--papel); color: var(--tinta); box-shadow: 0 30px 60px -30px rgb(var(--sombra) / .55);
 }
-.dialogo::backdrop { background: rgba(23, 58, 85, .38); }
+.dialogo::backdrop { background: rgb(var(--sombra) / .38); }
 .dialogo h2 { margin: 0 0 .6rem; font-size: 1.7rem; }
 .dialogo p { margin: .5rem 0; }
 .dialogo .acciones { justify-content: flex-end; }
@@ -132,7 +132,7 @@ select { appearance: auto; }
 .avisos {
   position: fixed; z-index: 10; left: 50%; bottom: max(1rem, env(safe-area-inset-bottom)); transform: translateX(-50%);
   width: max-content; max-width: min(100% - 2rem, 32rem); padding: .7rem 1.1rem; border-radius: .5rem;
-  background: var(--tinta); color: var(--papel); box-shadow: 0 14px 30px -16px rgba(23, 58, 85, .7);
+  background: var(--tinta); color: var(--papel); box-shadow: 0 14px 30px -16px rgb(var(--sombra) / .7);
 }
 .avisos.bien { color: var(--papel); background: var(--tinta); }
 .avisos.aviso { color: #fff; background: var(--aviso); }
@@ -258,13 +258,13 @@ button.lacrado:hover { background: var(--lacre-oscuro); border-color: var(--lacr
 .sobre-fondo, .sobre-papel, .sobre-frente, .sobre-solapa, .lacre, .lacre-hueco { position: absolute; }
 .sobre-fondo {
   inset: 0; border-radius: .3rem; background: var(--sobre-sombra);
-  box-shadow: 0 0 0 1px var(--tinta-suave), 0 18px 34px -20px rgba(23, 58, 85, .55);
+  box-shadow: 0 0 0 1px var(--tinta-suave), 0 18px 34px -20px rgb(var(--sombra) / .55);
 }
 .sobre-papel {
   left: 7%; right: 7%; top: 5%; height: 84%; border-radius: .15rem; background:
-    repeating-linear-gradient(to bottom, transparent 0 1.1rem, rgba(43, 96, 136, .12) 1.1rem calc(1.1rem + 1px)) 0 2.2rem / 100% calc(100% - 2.2rem) no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 1.1rem, rgb(55 107 75 / .12) 1.1rem calc(1.1rem + 1px)) 0 2.2rem / 100% calc(100% - 2.2rem) no-repeat,
     var(--hoja);
-  box-shadow: 0 0 0 1px rgba(23, 58, 85, .12);
+  box-shadow: 0 0 0 1px rgb(var(--sombra) / .12);
 }
 .sobre-frente { inset: 0; filter: drop-shadow(0 -1px 0 var(--tinta-suave)); }
 .sobre-frente::before {
@@ -277,7 +277,7 @@ button.lacrado:hover { background: var(--lacre-oscuro); border-color: var(--lacr
   font: italic 400 1.4rem/1.1 var(--titular); font-size: 7cqi; color: var(--tinta);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.sobre-solapa { left: 0; right: 0; top: 0; height: 56%; transform-origin: 50% 0; filter: drop-shadow(0 1px 0 var(--tinta-suave)) drop-shadow(0 4px 4px rgba(23, 58, 85, .1)); }
+.sobre-solapa { left: 0; right: 0; top: 0; height: 56%; transform-origin: 50% 0; filter: drop-shadow(0 1px 0 var(--tinta-suave)) drop-shadow(0 4px 4px rgb(var(--sombra) / .1)); }
 .sobre-solapa::before {
   content: ""; position: absolute; inset: 0; border-radius: .3rem .3rem 0 0;
   background: linear-gradient(to bottom, #faf6ee, var(--sobre));
@@ -317,7 +317,7 @@ button.lacrado:hover { background: var(--lacre-oscuro); border-color: var(--lacr
 .carta {
   position: relative; margin: 1rem auto 0; max-width: 32rem; padding: 2.4rem 1.6rem 1.6rem; text-align: left;
   background: var(--hoja); border: 1px solid var(--linea); border-radius: .3rem;
-  box-shadow: 0 24px 50px -30px rgba(23, 58, 85, .55);
+  box-shadow: 0 24px 50px -30px rgb(var(--sombra) / .55);
 }
 .carta-sello { position: absolute; top: -1.6rem; left: 50%; transform: translateX(-50%) rotate(-8deg); }
 .te-ha-tocado { margin: 0; text-align: center; font-style: italic; color: var(--suave); font-size: 1.15rem; }

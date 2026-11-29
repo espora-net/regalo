@@ -1,4 +1,5 @@
 node_modules/
+.venv-arte/
 .wrangler/
 .dev.vars
 .dev.vars.*
