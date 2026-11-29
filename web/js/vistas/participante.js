@@ -26,7 +26,52 @@ export async function muestra(ctx, secreto) {
 
   // ---------- El sobre ----------
 
-  function carta(receptor) {
+  async function receptorActual(zona, error) {
+    let actuales;
+    try {
+      actuales = await api.yo(acceso);
+    } catch (err) {
+      if (ctx.vigente() && zona.isConnected) {
+        if (err.estado === 401) zona.replaceChildren(error.nodo);
+        error.muestra(err.estado === 401 ? T("roto.caducado") : err);
+      }
+      return null;
+    }
+    if (!ctx.vigente() || !zona.isConnected) return null;
+    if (actuales.evento.estado !== "sorteado" || actuales.evento.sorteo !== evento.sorteo || actuales.yo.sobre?.ct !== yo.sobre.ct) {
+      zona.replaceChildren(error.nodo);
+      error.muestra(T("part.sorteo_cambiado"));
+      return null;
+    }
+    try {
+      const privada = await abrePrivada(secreto, actuales.yo.clave_privada_cifrada, actuales.yo.clave_iv);
+      const asignacion = await abreAsignacion(privada, actuales.evento.id, actuales.yo.id, actuales.yo.sobre);
+      const receptor = actuales.participantes.find((p) => p.id === asignacion.receptor);
+      if (!receptor || asignacion.sorteo !== actuales.evento.sorteo) throw new Error("asignación no vigente");
+      return ctx.vigente() && zona.isConnected ? receptor : null;
+    } catch {
+      if (ctx.vigente() && zona.isConnected) error.muestra(T("part.no_abre"));
+      return null;
+    }
+  }
+
+  function carta(receptor, zona, error) {
+    const ideas = h("div", {}, listaIdeas(receptor.ideas, T("part.sin_ideas", { nombre: receptor.nombre })));
+    const actualizar = h("button", { type: "button", class: "secundario" }, T("part.actualizar_ideas"));
+    actualizar.addEventListener("click", () =>
+      ocupado(actualizar, async () => {
+        error.limpia();
+        const actual = await receptorActual(zona, error);
+        if (!actual) return;
+        ideas.replaceChildren(listaIdeas(actual.ideas, T("part.sin_ideas", { nombre: actual.nombre })));
+        anuncia(T("part.ideas_actualizadas"));
+      }),
+    );
+    const cerrar = h("button", { type: "button", class: "secundario" }, T("part.cerrar"));
+    cerrar.addEventListener("click", () => {
+      zona.replaceWith(zonaSobre());
+      document.getElementById("abrir")?.focus();
+    });
     return h(
       "div",
       { class: "carta aparece", id: "carta" },
@@ -34,9 +79,12 @@ export async function muestra(ctx, secreto) {
       h("p", { class: "te-ha-tocado" }, T("part.te_ha_tocado")),
       h("h2", { class: "receptor", id: "receptor", tabindex: "-1" }, receptor.nombre),
       h("h3", {}, T("part.sus_ideas", { nombre: receptor.nombre })),
-      listaIdeas(receptor.ideas, T("part.sin_ideas", { nombre: receptor.nombre })),
+      ideas,
+      h("p", { class: "nota" }, T("part.ideas_pueden_cambiar")),
       evento.presupuesto ? h("p", { class: "nota" }, T("part.presupuesto", { presupuesto: evento.presupuesto })) : null,
       h("p", { class: "nota secreto" }, T("part.secreto")),
+      error.nodo,
+      h("p", { class: "acciones centradas" }, actualizar, cerrar),
     );
   }
 
@@ -70,28 +118,14 @@ export async function muestra(ctx, secreto) {
     abrir.addEventListener("click", () =>
       ocupado(abrir, async () => {
         error.limpia();
-        let receptor;
-        try {
-          const privada = await abrePrivada(secreto, yo.clave_privada_cifrada, yo.clave_iv);
-          const asignacion = await abreAsignacion(privada, evento.id, yo.id, yo.sobre);
-          receptor = participantes.find((p) => p.id === asignacion.receptor);
-          if (!receptor) throw new Error("receptor desconocido");
-        } catch {
-          error.muestra(T("part.no_abre"));
-          return;
-        }
+        const receptor = await receptorActual(zona, error);
+        if (!receptor) return;
         if (!sinMovimiento()) {
           sobre.classList.add("abriendo");
           await espera(1500);
         }
-        const nueva = carta(receptor);
-        const cerrar = h("button", { type: "button", class: "secundario" }, T("part.cerrar"));
-        cerrar.addEventListener("click", () => {
-          zona.replaceWith(zonaSobre());
-          document.getElementById("abrir")?.focus();
-        });
-        nueva.append(h("p", { class: "acciones centradas" }, cerrar));
-        zona.replaceChildren(nueva);
+        if (!ctx.vigente() || !zona.isConnected) return;
+        zona.replaceChildren(carta(receptor, zona, error));
         document.getElementById("receptor")?.focus();
         if (!yo.visto) {
           try {

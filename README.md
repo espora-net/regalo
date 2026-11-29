@@ -39,6 +39,8 @@ Si después del sorteo entra o sale alguien, cambian las exclusiones o alguien n
 queda **anulado** y hay que rehacerlo (a todo el mundo le tocará otra persona). Así tiene que ser: el servidor no puede
 volver a cerrar el sobre de nadie sin hacer un sorteo nuevo.
 
+**Cambiar las ideas no anula el sorteo:** conserva las parejas, los sobres y los enlaces existentes.
+
 ### Quien participa
 
 1. Abre el enlace de invitación, escribe tu nombre y, si quieres, unas cuantas ideas de regalo (una por línea; se
@@ -46,10 +48,18 @@ volver a cerrar el sobre de nadie sin hacer un sorteo nuevo.
 2. Guarda tu **enlace personal**: es la única llave de tu sobre. Se queda también en ese navegador, en «Mis sorteos en
    este dispositivo» de la portada.
 3. Cuando quien organiza haga el sorteo, abre tu enlace y pulsa **Abrir el sobre**. Verás a quién le regalas y sus
-   ideas. Puedes cambiar las tuyas cuando quieras.
+   últimas ideas guardadas.
+4. En **Tus ideas**, puedes añadir, cambiar o quitar ideas **incluso después del sorteo, hasta el último momento**.
+   Pulsa **Guardar mis ideas**. Usa tu enlace de siempre, también desde otro dispositivo: no necesitas otro enlace
+   ni rehacer el sorteo.
+5. Si tienes el sobre abierto, pulsa **Actualizar ideas** para consultar los cambios del destinatario. También se
+   actualizan al cerrar y reabrir el sobre, sin borrar lo que estés escribiendo en tus propias ideas.
 
 Las ideas las ve quien te toque, pero la web descarga las de todo el grupo (así nadie puede saber cuál miras), así
 que no pongas nada que no quieras que vea el resto.
+
+Si quien organiza anula o rehace el sorteo mientras tienes la página abierta, al consultar de nuevo se retira el
+sobre anterior y aparece un aviso. Guarda tu borrador y vuelve a abrir tu enlace personal para ver el estado actual.
 
 ---
 
@@ -109,6 +119,8 @@ pruebas.
 - `GET /api/yo` devuelve el sobre propio, la clave privada cifrada y los nombres e ideas de **todo** el grupo.
 - El navegador descifra la clave privada, abre el sobre y elige al receptor de esa lista en local, de modo que el
   servidor no sabe a quién mira cada cual.
+- Cada apertura y el botón **Actualizar ideas** repiten esa consulta de todo el grupo; nunca se envía el identificador
+  del destinatario. No hay consultas periódicas en segundo plano.
 - Después avisa de que lo ha abierto (`POST /api/yo/visto`).
 
 **Hasta dónde llega la garantía**
@@ -232,6 +244,10 @@ Detalles de `test:e2e`:
   `wrangler dev` con D1 local en `127.0.0.1:8791`.
 - Recorre el flujo completo: crear, invitar, apuntarse tres, añadir a una a mano, exclusión, sorteo y que cada cual
   abra su sobre.
+- Cambia ideas después de sortear y comprueba desde otra página que llegan al reabrir o actualizar el sobre, sin
+  cambiar asignaciones, enlaces ni borradores. También comprueba el error de actualización y un sorteo rehecho.
+- La integración comprueba que editar ideas en dos sorteos ya hechos no cambia sus sobres, claves, enlaces,
+  exclusiones ni estado, y que las ideas de cada grupo siguen separadas.
 - Falla si hay errores en la consola, infracciones de la CSP o algún token fuera del fragmento.
 - Deja capturas en `api/test-output/capturas/`.
 - Variables:
@@ -264,6 +280,7 @@ Hay dos piezas, y cada una se despliega sola al hacer push a `main`:
 
 `api.yml` también se lanza cuando cambian `web/js/cripto.js`, `sorteo.js` o `normaliza.js`, que van dentro del Worker.
 Las dos se pueden lanzar a mano (*workflow_dispatch*).
+Pages publica en paralelo a las pruebas, no espera su resultado: pásalas antes de subir cambios de la web.
 
 **Preparación (una sola vez)**
 

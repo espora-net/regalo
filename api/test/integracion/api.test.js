@@ -200,6 +200,47 @@ describe("flujo completo", () => {
     // Cambiar ideas no anula el sorteo.
     expect(vistaMarta.datos.evento.estado).toBe("sorteado");
   });
+
+  it("editar ideas en dos sorteos hechos conserva sus enlaces, sobres, exclusiones y estado", async () => {
+    const eventos = [await creaEvento(), await creaEvento()];
+    const grupos = [];
+    for (const evento of eventos) {
+      const personas = await apuntaVarios(evento.invitacion, ["Ana", "Luis", "Marta", "Pedro"]);
+      grupos.push(personas);
+      expect((await pide("PUT", "/api/organizar/exclusiones", {
+        cabeceras: org(evento.organizador), cuerpo: [[personas[0].id, personas[1].id]],
+      })).estado).toBe(200);
+      expect((await pide("POST", "/api/organizar/sorteo", { cabeceras: org(evento.organizador) })).estado).toBe(200);
+      await pide("POST", "/api/yo/visto", { cabeceras: acc(personas[0].acceso) });
+    }
+    const ids = eventos.map((e) => e.id);
+    const consultaEventos = "SELECT * FROM eventos WHERE id IN (?1, ?2) ORDER BY id";
+    const consultaPersonas = "SELECT * FROM participantes WHERE evento_id IN (?1, ?2) ORDER BY id";
+    const consultaExclusiones = "SELECT * FROM exclusiones WHERE evento_id IN (?1, ?2) ORDER BY evento_id, a, b";
+    const antes = {
+      eventos: await filas(consultaEventos, ...ids),
+      personas: await filas(consultaPersonas, ...ids),
+      exclusiones: await filas(consultaExclusiones, ...ids),
+    };
+    const cambios = new Map([[grupos[0][0].id, ["Un regalo de última hora", "https://example.com/regalo"]], [grupos[1][1].id, []]]);
+    for (const persona of grupos.flat().filter((p) => cambios.has(p.id))) {
+      const ideas = cambios.get(persona.id);
+      expect((await pide("PUT", "/api/yo/ideas", { cabeceras: acc(persona.acceso), cuerpo: { ideas } })).estado).toBe(200);
+    }
+    expect(await filas(consultaEventos, ...ids)).toEqual(antes.eventos);
+    expect(await filas(consultaExclusiones, ...ids)).toEqual(antes.exclusiones);
+    expect(await filas(consultaPersonas, ...ids)).toEqual(
+      antes.personas.map((p) => cambios.has(p.id) ? { ...p, ideas: JSON.stringify(cambios.get(p.id)) } : p),
+    );
+    for (const personas of grupos) {
+      const vista = await revela(personas[2]);
+      expect(vista.evento.estado).toBe("sorteado");
+      expect(vista.participantes.map((p) => p.id).sort()).toEqual(personas.map((p) => p.id).sort());
+      for (const persona of vista.participantes.filter((p) => cambios.has(p.id))) {
+        expect(persona.ideas).toEqual(cambios.get(persona.id));
+      }
+    }
+  });
 });
 
 describe("rehacer el sorteo y cambios de personas", () => {

@@ -353,13 +353,47 @@ async function pase(navegador, p) {
   assert.notEqual(asignaciones.get(b), a, "exclusión no respetada");
   paso("todos abren su sobre: es un desarreglo válido y respeta la exclusión");
 
-  // Cambiar las ideas propias
+  // Las ideas siguen abiertas tras el sorteo y llegan a quien regala sin recargar su página.
   {
     const pagina = personas[0].pagina;
+    const donante = todos.find((persona) => asignaciones.get(persona.nombre) === personas[0].nombre);
+    const borrador = `${p.ideas[0]}\nUna idea todavía sin guardar`;
+    const editor = donante.pagina.getByLabel(tx("part.mis_ideas_etiqueta"));
+    await editor.fill(borrador);
     await pagina.getByLabel(tx("part.mis_ideas_etiqueta")).fill(`${p.ideas[1]}\nhttps://example.com/nueva`);
     await pagina.getByRole("button", { name: tx("part.guardar_ideas") }).click();
     await aviso(pagina, tx("part.ideas_guardadas"));
-    paso("ideas propias guardadas");
+    await donante.pagina.getByRole("button", { name: tx("part.cerrar") }).click();
+    await donante.pagina.locator("#abrir").click();
+    await donante.pagina.locator('.carta .ideas a[href="https://example.com/nueva"]').waitFor();
+    assert.equal(await donante.pagina.locator("#receptor").textContent(), personas[0].nombre, "editar ideas conserva la asignación");
+    assert.equal(await editor.inputValue(), borrador, "reabrir el sobre no borra las ideas propias sin guardar");
+    paso("ideas guardadas después de sortear; al reabrir el sobre llegan sin perder el borrador propio");
+
+    await pagina.getByLabel(tx("part.mis_ideas_etiqueta")).fill(`${p.ideas[0]}\nhttps://example.com/ultima-hora`);
+    await pagina.getByRole("button", { name: tx("part.guardar_ideas") }).click();
+    await aviso(pagina, tx("part.ideas_guardadas"));
+    await donante.pagina.getByRole("button", { name: tx("part.actualizar_ideas") }).click();
+    await aviso(donante.pagina, tx("part.ideas_actualizadas"));
+    await donante.pagina.locator('.carta .ideas a[href="https://example.com/ultima-hora"]').waitFor();
+    assert.equal(await donante.pagina.locator("#receptor").textContent(), personas[0].nombre, "actualizar ideas conserva la asignación");
+    assert.equal(await editor.inputValue(), borrador, "actualizar ideas no borra el borrador propio");
+    assert.equal(donante.pagina.url(), donante.enlace, "el enlace personal sigue siendo el mismo");
+    paso("actualizar ideas con el sobre abierto: últimas ideas, misma asignación, enlace y borrador");
+
+    if (p.nombre === "escritorio") {
+      await donante.pagina.route(`${API}/api/yo`, (ruta) =>
+        ruta.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "Prueba: servidor no disponible" }) }), { times: 1 });
+      permitidos = [/status of 503/];
+      await donante.pagina.getByRole("button", { name: tx("part.actualizar_ideas") }).click();
+      await donante.pagina.locator(".carta [role=alert]").waitFor();
+      assert.equal(await editor.inputValue(), borrador);
+      await donante.pagina.getByRole("button", { name: tx("part.actualizar_ideas") }).click();
+      await donante.pagina.locator(".carta [role=alert]").waitFor({ state: "hidden" });
+      await aviso(donante.pagina, tx("part.ideas_actualizadas"));
+      permitidos = [];
+      paso("fallo de actualización visible; reintentar conserva el borrador y recupera las ideas");
+    }
   }
 
   // Quien organiza ve que todo el mundo lo ha visto (y nada más)
@@ -368,6 +402,20 @@ async function pase(navegador, p) {
   assert.equal(await org.locator(".etiqueta.visto").count(), 4);
   await captura(org, "organizar-sorteado");
   paso("organización: 4 de 4 han abierto su sobre");
+
+  if (p.nombre === "escritorio") {
+    const pagina = personas[1].pagina;
+    const editor = pagina.getByLabel(tx("part.mis_ideas_etiqueta"));
+    await editor.fill("Borrador que debe sobrevivir a un sorteo rehecho");
+    await org.locator(".boton-sorteo").click();
+    await org.locator('#dialogo[open] [data-respuesta="si"]').click();
+    await aviso(org, tx("org.sorteado_ok"));
+    await pagina.getByRole("button", { name: tx("part.actualizar_ideas") }).click();
+    await pagina.locator("[role=alert]", { hasText: tx("part.sorteo_cambiado") }).waitFor();
+    assert.equal(await pagina.locator("#receptor").count(), 0, "un sorteo rehecho no deja visible la asignación anterior");
+    assert.equal(await editor.inputValue(), "Borrador que debe sobrevivir a un sorteo rehecho");
+    paso("sorteo de prueba rehecho: se retira el sobre antiguo y se conserva el borrador");
+  }
 
   // Portada con «mis sorteos» y enlace roto
   {
