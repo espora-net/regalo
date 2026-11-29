@@ -61,7 +61,8 @@ try {
       assert.equal(await canvas.evaluate(huella), captura, "El movimiento reducido debe conservar un fotograma");
       assert.equal(await page.locator("[style]").count(), 0);
       assert.equal(await page.locator("script:not([src])").count(), 0);
-      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+      const excesoHorizontal = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert.ok(excesoHorizontal <= 0, `Desbordamiento horizontal: ${excesoHorizontal} px`);
       await page.locator(".pie").screenshot({ path: `${SALIDA}/${nombre}.png` });
       if (nombre === "verano" && process.env.POSTER === "1") {
         const png = await canvas.evaluate((c) => c.toDataURL("image/png").split(",")[1]);
