@@ -43,9 +43,31 @@ const calendario = new Intl.DateTimeFormat("en-GB", {
   timeZone: ZONA_HORARIA, year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", hourCycle: "h23",
 });
+const partesDe = (fecha) => Object.fromEntries(calendario.formatToParts(fecha).map((p) => [p.type, p.value]));
+
+export function minutosDe(fecha) {
+  const partes = partesDe(fecha);
+  return Number(partes.hour) * 60 + Number(partes.minute);
+}
+
+export function fechaEnHora(fecha, minutos) {
+  if (!Number.isInteger(minutos) || minutos < 0 || minutos > 1439) throw new RangeError("Hora fuera del dia");
+  const partes = partesDe(fecha);
+  const objetivo = Date.UTC(Number(partes.year), Number(partes.month) - 1, Number(partes.day), 0, minutos);
+  const civil = (instante) => {
+    const p = partesDe(new Date(instante));
+    return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
+  };
+  const desfases = new Set([-43_200_000, 43_200_000].map((d) => civil(objetivo + d) - objetivo - d));
+  const candidatos = [...desfases].map((d) => objetivo - d).sort((a, b) => a - b);
+  // En el cambio de hora: primera ocurrencia si se repite; avanzar el hueco si no existe.
+  const instante = candidatos.find((t) => civil(t) === objetivo) ?? candidatos.find((t) => civil(t) > objetivo);
+  if (instante === undefined) throw new RangeError("No se pudo convertir la hora de Alcala");
+  return new Date(instante);
+}
 
 export function vegetacionDe(fecha) {
-  const partes = Object.fromEntries(calendario.formatToParts(fecha).map((p) => [p.type, p.value]));
+  const partes = partesDe(fecha);
   const anio = Number(partes.year);
   const dia = (Date.UTC(anio, Number(partes.month) - 1, Number(partes.day)) - Date.UTC(anio, 0, 0)) / 86_400_000
     + (Number(partes.hour) + Number(partes.minute) / 60) / 24;

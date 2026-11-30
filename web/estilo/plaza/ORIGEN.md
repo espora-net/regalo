@@ -28,7 +28,7 @@ del grabado anterior:
 La [ruta de las cigüeñas de Alcalá](https://www.turinea.com/es/cu/4-357/2-ruta-de-las-ciguenas-por-alcala-de-henares.html)
 sirve de contexto. No se confunde la torre de la plaza con la iglesia de Santa
 María de la calle Libreros. Es una interpretación de esa referencia histórica,
-**no un censo actual**: seis aves ilustradas, como máximo tres en el aire.
+**no un censo actual**: seis aves ilustradas, como máximo una en el aire.
 
 El primer plano tiene transparencia real en el cielo: la luz, las estrellas y
 los vuelos lejanos se dibujan detrás de las fachadas, no encima de ellas.
@@ -82,6 +82,13 @@ y aterrizajes recorren curvas continuas. Al bajar el Sol de −1° regresan; sol
 después de posarse recogen la cabeza y descansan sobre una pata. Al abrir la web
 de noche ya están dormidas, sin vuelos nocturnos de arranque.
 
+También de día arrancan todas en sus nidos. Los vuelos son ocasionales y se
+alternan entre aves: **2–4 minutos de descanso colectivo** antes del primer
+despegue y entre un aterrizaje y el siguiente despegue. El tiempo de descanso
+solo avanza mientras el paisaje está animándose y es de día. En el nido miran,
+se acicalan las plumas, estiran cuello/ala y cambian suavemente el peso sin
+desplazar sus apoyos; esos gestos cesan al dormir.
+
 Los árboles de las hileras son **plátanos de paseo, Platanus × hispanica**,
 según [Manuel Peinado, botánico y profesor emérito de la UAH](https://www.alcalahoy.es/2026/07/14/quien-ha-espolvoreado-la-plaza-de-cervantes-por-manuel-peinado/).
 No se han modelado como *Acer pseudoplatanus*. La cita identifica la especie;
@@ -103,6 +110,19 @@ movimiento; el visitante puede activarlo expresamente. Se suspende al ocultar
 la pestaña o salir de pantalla. Volver a mostrarla sincroniza el cielo con el
 instante actual, sin saltos de posición de las aves.
 
+La línea **Hora de Alcalá / Alcalá time** recorre de 00:00 a 23:59 el día actual
+en `Europe/Madrid`, aunque el visitante esté en otro huso. La hora elegida queda
+fija y **Ahora / Now** vuelve al reloj real. Flechas: cinco minutos; Re Pág/Av Pág:
+una hora; Inicio/Fin: los extremos del día. En el salto de primavera, una hora
+inexistente avanza el hueco (02:30 → 03:30); en otoño se toma la primera ocurrencia
+de una hora repetida. La lectura muestra la hora realmente representada.
+
+El cambio es exclusivo de la escena: no sustituye `Date`, no cambia formularios
+ni afecta a la API o a los sorteos. No se guarda al recargar. Se conserva al cambiar
+el idioma de Regalo y funciona en pausa o con movimiento reducido, repintando
+solo el instante elegido. Un salto manual sitúa las aves de nuevo en los nidos
+para mostrar su reposo correcto; el anochecer natural mantiene el regreso continuo.
+
 Objetivo de 30 fps; simulación con paso de 1/60 s, DPR máximo 2 y lienzo limitado a
 2400 píxeles de ancho. La arquitectura, el jardín y las copas se almacenan en
 capas, no se vuelven a generar todas las hojas en cada fotograma. No hay CDN,
@@ -115,8 +135,9 @@ hojas y `arte/plaza-poster.png` el fotograma estático. Con Pillow de
 en 640/1024/1536 y el primer plano transparente. **El cartel no se usa para extraer
 la máscara**, para no dejar aves o follaje inmóviles dentro de ella.
 
-`node --test pruebas/plaza.test.mjs` comprueba proyección, fase, estaciones y
-transiciones de las aves. `pruebas/plaza-browser.mjs` usa el Playwright ya declarado
-en `api/`, captura las estaciones, comprueba movimiento/pausa/fallback y compara
+`node --test pruebas/plaza.test.mjs` comprueba proyección, fase, estaciones, cambios
+de hora y media hora de vuelos esporádicos con sus transiciones y gestos en el nido.
+`pruebas/plaza-browser.mjs` usa el Playwright ya declarado
+en `api/`, captura las estaciones, comprueba movimiento/pausa/hora simulada/fallback y compara
 el mismo instante desde husos distintos. `POSTER=1` guarda un nuevo cartel de verano
 en su directorio de resultados. Las órdenes completas están en el README de Regalo.

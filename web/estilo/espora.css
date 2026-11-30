@@ -135,6 +135,35 @@ button.plaza-pausa:disabled { opacity: 1; text-decoration: none; cursor: default
   border: 1px solid var(--borde); box-shadow: 0 7px 24px rgb(var(--sombra) / .12); border-radius: var(--radio);
 }
 .plaza-barra[data-error] .plaza-estado { color: var(--aviso); }
+.plaza-hora {
+  flex: 1 0 100%; display: grid; grid-template-columns: auto minmax(4.5rem, 1fr) 5ch auto;
+  align-items: center; gap: .65rem; padding: .1rem 0 .25rem;
+}
+.plaza-hora label { margin: 0; font: inherit; white-space: nowrap; }
+.plaza-hora output { font-variant-numeric: lining-nums tabular-nums; text-align: center; }
+.plaza-hora[data-simulada="true"] output { color: var(--tinta); }
+.plaza-hora input {
+  appearance: none; -webkit-appearance: none; width: 100%; min-width: 0; height: 2.75rem; margin: 0; padding: 0;
+  background: transparent; accent-color: var(--acento); cursor: pointer; touch-action: pan-y;
+}
+.plaza-hora input::-webkit-slider-runnable-track { height: 3px; background: var(--borde); border-radius: 2px; }
+.plaza-hora input::-moz-range-track { height: 3px; background: var(--borde); border-radius: 2px; }
+.plaza-hora input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: .85rem; height: .85rem; margin-top: calc((3px - .85rem) / 2);
+  border: 0; border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 3px var(--papel);
+}
+.plaza-hora input::-moz-range-thumb {
+  width: .85rem; height: .85rem; border: 0; border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 3px var(--papel);
+}
+.plaza-hora input:focus { outline: none; }
+.plaza-hora input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--acento); }
+.plaza-hora input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--papel), 0 0 0 5px var(--acento); }
+button.plaza-ahora {
+  min-height: 2.75rem; padding: .3rem .5rem; border-color: var(--borde); background: transparent; color: var(--tinta); font: inherit;
+}
+button.plaza-ahora:hover { border-color: var(--acento); background: var(--hoja); color: var(--tinta); }
+button.plaza-ahora:disabled { visibility: hidden; }
+.plaza-barra[data-error] .plaza-hora { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .aparece { animation: aparece .6s ease both; }

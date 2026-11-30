@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { ANCHO, estadoDe, proyectar, vegetacionDe, brilloEstrella, interpolarAstro } from "../web/estilo/plaza/modelo.js";
+import { ANCHO, estadoDe, proyectar, vegetacionDe, brilloEstrella, interpolarAstro, minutosDe, fechaEnHora } from "../web/estilo/plaza/modelo.js";
 import { crearCiguenas, avanzarCiguenas, poseCiguena } from "../web/estilo/plaza/ciguenas.js";
 import { pintarDiscoLunar } from "../web/estilo/plaza/luna.js";
 
@@ -91,25 +91,71 @@ test("la fenologia usa el dia de Alcala incluso cuando en UTC aun es el anterior
   assert.equal(vegetacionDe(new Date("2026-12-31T23:30:00Z")).hojas, 0);
 });
 
-test("el vuelo es continuo, articulado y acotado, con un maximo de tres aves en el aire", () => {
+test("la hora simulada usa el dia de Alcala, en invierno y verano, sin cambiar la fecha original", () => {
+  const original = new Date("2026-01-15T23:30:00Z");
+  assert.equal(fechaEnHora(original, 720).toISOString(), "2026-01-16T11:00:00.000Z");
+  assert.equal(original.toISOString(), "2026-01-15T23:30:00.000Z");
+  const verano = new Date("2026-06-30T23:30:00Z");
+  assert.equal(fechaEnHora(verano, 0).toISOString(), "2026-06-30T22:00:00.000Z");
+  assert.equal(fechaEnHora(verano, 1439).toISOString(), "2026-07-01T21:59:00.000Z");
+  assert.equal(minutosDe(fechaEnHora(verano, 720)), 720);
+  for (const minutos of [-1, 1440, NaN, 2.5]) assert.throws(() => fechaEnHora(original, minutos), RangeError);
+});
+
+test("los cambios de hora resuelven el hueco de primavera y la primera hora repetida de otono", () => {
+  const primavera = fechaEnHora(new Date("2026-03-29T12:00:00Z"), 150);
+  assert.equal(primavera.toISOString(), "2026-03-29T01:30:00.000Z");
+  assert.equal(minutosDe(primavera), 210);
+  assert.equal(fechaEnHora(new Date("2026-10-25T12:00:00Z"), 150).toISOString(), "2026-10-25T00:30:00.000Z");
+});
+
+test("los vuelos son individuales, separados por descansos y acotados durante media hora", () => {
   const bandada = crearCiguenas(true);
-  const inicial = { ...bandada.aves[0] };
-  const ala = poseCiguena(bandada.aves[0], 3).ala;
-  assert.notEqual(ala, poseCiguena(bandada.aves[0], 3.2).ala);
-  for (let i = 0; i < 120 * 60; i++) {
-    avanzarCiguenas(bandada, 1 / 60, true);
-    assert.ok(bandada.aves.filter((a) => ["vuelo", "despegue", "regreso"].includes(a.estado)).length <= 3);
+  assert.ok(bandada.aves.every((a) => a.estado === "posada"));
+  let volaba = false, aterrizaje = 0, vuelos = 0, tiempoEnAire = 0;
+  for (let i = 0; i < 1800 * 30; i++) {
+    avanzarCiguenas(bandada, 1 / 30, true);
+    const volando = bandada.aves.filter((a) => ["vuelo", "despegue", "regreso"].includes(a.estado));
+    assert.ok(volando.length <= 1);
+    if (volando.length) {
+      tiempoEnAire += 1 / 30;
+      if (!volaba) {
+        assert.ok(bandada.tiempo - aterrizaje >= 120 - 1 / 30);
+        vuelos++;
+        assert.notEqual(poseCiguena(volando[0], 3).ala, poseCiguena(volando[0], 3.2).ala);
+      }
+    } else if (volaba) aterrizaje = bandada.tiempo;
+    volaba = volando.length > 0;
     for (const a of bandada.aves) {
       assert.ok(Number.isFinite(a.x + a.y + a.z + a.rumbo));
       assert.ok(a.x > -30 && a.x < ANCHO + 30 && a.y > 60 && a.y < 450);
     }
   }
-  assert.ok(Math.hypot(bandada.aves[0].x - inicial.x, bandada.aves[0].y - inicial.y) > 10);
+  assert.ok(vuelos >= 5 && vuelos <= 12, `${vuelos} vuelos en media hora`);
+  assert.ok(tiempoEnAire < 1800 * 0.35);
+});
+
+test("en el nido miran, se acicalan y se estiran sin mover el apoyo; dormidas cesan esos gestos", () => {
+  const bandada = crearCiguenas(true), ave = bandada.aves[0];
+  const apoyo = [ave.x, ave.y, ave.z];
+  const poses = Array.from({ length: 42 }, (_, t) => poseCiguena(ave, t));
+  assert.ok(poses.some((p) => p.acicalar > 0.9));
+  assert.ok(poses.some((p) => p.estirar > 0.9));
+  assert.ok(Math.max(...poses.map((p) => p.mirar)) - Math.min(...poses.map((p) => p.mirar)) > 2);
+  avanzar(bandada, 60, true);
+  assert.ok(bandada.aves.every((a) => a.estado === "posada"));
+  assert.deepEqual([ave.x, ave.y, ave.z], apoyo);
+  const dormida = crearCiguenas(false).aves[0];
+  for (let t = 0; t < 42; t++) {
+    const p = poseCiguena(dormida, t);
+    assert.equal(p.acicalar, 0); assert.equal(p.estirar, 0); assert.equal(Math.abs(p.balanceo), 0);
+  }
 });
 
 test("al anochecer vuelven sin teletransportarse, duermen y vuelven a salir al amanecer", () => {
   const bandada = crearCiguenas(true);
-  avanzar(bandada, 24, true);
+  for (let i = 0; i < 300 && !bandada.aves.some((a) => a.estado === "vuelo"); i++) avanzar(bandada, 1, true);
+  assert.ok(bandada.aves.some((a) => a.estado === "vuelo"));
   const antes = bandada.aves.map((a) => ({ ...a }));
   avanzarCiguenas(bandada, 1 / 60, false);
   for (const [i, ave] of bandada.aves.entries()) {
@@ -123,8 +169,10 @@ test("al anochecer vuelven sin teletransportarse, duermen y vuelven a salir al a
   avanzar(bandada, 10, false);
   assert.deepEqual(bandada.aves.map((a) => [a.x, a.y, a.z]), dormidas);
   avanzar(bandada, 14, true);
-  assert.ok(bandada.aves.some((a) => a.estado === "despegue" || a.estado === "vuelo"));
+  assert.ok(bandada.aves.every((a) => a.estado === "posada"));
   assert.ok(bandada.aves.every((a) => a.suenio < 0.01));
+  for (let i = 0; i < 300 && bandada.aves.every((a) => a.estado === "posada"); i++) avanzar(bandada, 1, true);
+  assert.ok(bandada.aves.some((a) => a.estado === "despegue" || a.estado === "vuelo"));
 });
 
 test("al abrir de noche todas descansan ya en su nido; los pasos invalidos se rechazan", () => {

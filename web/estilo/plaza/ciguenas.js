@@ -8,24 +8,19 @@ const hogar = (ave) => ({
 });
 
 export function crearCiguenas(actividad) {
+  const azar = azarDe(9257);
   return {
-    tiempo: 0,
+    tiempo: 0, azar, descanso: 120 + azar() * 120, siguienteAve: 0,
     aves: NIDOS.flatMap((nido, n) => [0, 1].map((pareja) => {
       const id = n * 2 + pareja;
       const ave = {
         id, nido, escala: nido.escala * (pareja ? 0.9 : 1),
         estado: actividad ? "posada" : "dormida", transcurrido: 0,
-        espera: 9 + id * 11, suenio: actividad ? 0 : 1,
+        espera: 0, suenio: actividad ? 0 : 1,
         vx: 0, vy: 0, vz: 0, rumbo: nido.x > 768 ? Math.PI : 0,
         alabeo: 0, fase: id * 1.73, progreso: 0, trayecto: null,
       };
       Object.assign(ave, hogar(ave));
-      if (actividad && (id === 0 || id === 4)) {
-        Object.assign(ave, {
-          estado: "vuelo", x: id ? 1090 : 490, y: id ? 224 : 156,
-          z: id ? 70 : -45, vx: id ? -28 : 28, vz: 12, espera: 43 + id * 3,
-        });
-      }
       return ave;
     })),
   };
@@ -59,6 +54,9 @@ export function avanzarCiguenas(bandada, dt, actividad) {
   if (!Number.isFinite(dt) || dt < 0 || dt > 0.1) throw new RangeError("El paso debe estar entre 0 y 0.1 segundos");
   bandada.tiempo += dt;
   const anteriores = bandada.aves.map((a) => ({ x: a.x, y: a.y, z: a.z }));
+  let enAire = bandada.aves.some((a) => ["vuelo", "despegue", "regreso"].includes(a.estado));
+  if (!actividad) bandada.descanso = Math.max(120, bandada.descanso);
+  else if (!enAire) bandada.descanso -= dt;
   for (const ave of bandada.aves) {
     const previo = { x: ave.x, y: ave.y, z: ave.z };
     ave.transcurrido += dt;
@@ -73,21 +71,19 @@ export function avanzarCiguenas(bandada, dt, actividad) {
     } else if (actividad && ave.estado === "dormida") {
       ave.estado = "posada";
       ave.transcurrido = 0;
-      ave.espera = 5 + ave.id * 7;
     }
 
-    if (ave.estado === "posada" && ave.transcurrido > ave.espera) {
-      const enAire = bandada.aves.filter((a) => ["vuelo", "despegue", "regreso"].includes(a.estado)).length;
-      if (enAire < 3) {
-        comenzarTrayecto(ave, "despegue", {
-          x: limita(ave.x + (ave.x < 768 ? 160 : -190), 175, 1355),
-          y: 185 + ave.id * 13, z: 20 + ave.id * 12,
-        }, 7.5);
-      }
+    if (actividad && !enAire && bandada.descanso <= 0 && ave.estado === "posada" && ave.id === bandada.siguienteAve) {
+      comenzarTrayecto(ave, "despegue", {
+        x: limita(ave.x + (ave.x < 768 ? 160 : -190), 175, 1355),
+        y: 185 + ave.id * 13, z: 20 + ave.id * 12,
+      }, 7.5);
+      enAire = true;
+      bandada.siguienteAve = (ave.id + 1) % bandada.aves.length;
     }
 
     if (ave.estado === "vuelo") {
-      const fase = bandada.tiempo * 0.082 + ave.id * 1.45;
+      const fase = bandada.tiempo * 0.06 + ave.id * 1.45;
       const destino = { x: 768 + 550 * Math.cos(fase), y: 185 + 67 * Math.sin(fase * 1.7), z: 35 + 105 * Math.sin(fase) };
       let ax = (destino.x - ave.x) * 0.13 - ave.vx * 0.65;
       let ay = (destino.y - ave.y) * 0.3 - ave.vy * 0.8;
@@ -104,8 +100,8 @@ export function avanzarCiguenas(bandada, dt, actividad) {
       }
       ave.vx += ax * dt; ave.vy += ay * dt; ave.vz += az * dt;
       const velocidad = Math.hypot(ave.vx, ave.vy, ave.vz);
-      if (velocidad > 70) {
-        ave.vx *= 70 / velocidad; ave.vy *= 70 / velocidad; ave.vz *= 70 / velocidad;
+      if (velocidad > 55) {
+        ave.vx *= 55 / velocidad; ave.vy *= 55 / velocidad; ave.vz *= 55 / velocidad;
       }
       ave.x += ave.vx * dt; ave.y += ave.vy * dt; ave.z += ave.vz * dt;
       if (ave.transcurrido > ave.espera) {
@@ -123,8 +119,11 @@ export function avanzarCiguenas(bandada, dt, actividad) {
         const aterriza = ave.estado === "regreso";
         ave.estado = aterriza ? (actividad ? "posada" : "dormida") : "vuelo";
         ave.transcurrido = 0;
-        ave.espera = aterriza ? 32 + ave.id * 6 : 48 + ave.id * 4;
-        if (aterriza) { ave.vx = 0; ave.vy = 0; ave.vz = 0; }
+        ave.espera = aterriza ? 0 : 18 + bandada.azar() * 16;
+        if (aterriza) {
+          ave.vx = 0; ave.vy = 0; ave.vz = 0;
+          bandada.descanso = 120 + bandada.azar() * 120;
+        }
       }
     }
     if (Math.hypot(ave.vx, ave.vz) > 1) {
@@ -138,6 +137,10 @@ export function avanzarCiguenas(bandada, dt, actividad) {
 
 export function poseCiguena(ave, tiempo) {
   const posada = ave.estado === "posada" || ave.estado === "dormida";
+  const duerme = suave(0.2, 0.85, ave.suenio), despierta = posada ? 1 - duerme : 0;
+  const ciclo = (tiempo + ave.id * 7.9) % (42 + ave.id * 2.7);
+  const acicalar = despierta * suave(10, 12, ciclo) * (1 - suave(17, 20, ciclo));
+  const estirar = despierta * suave(28, 30, ciclo) * (1 - suave(33, 36, ciclo));
   const plegado = posada ? 1 : ave.estado === "despegue" ? 1 - suave(0, 0.25, ave.progreso)
     : ave.estado === "regreso" ? suave(0.88, 1, ave.progreso) : 0;
   const aterrizando = ave.estado === "regreso" ? suave(0.55, 0.9, ave.progreso) : 0;
@@ -145,7 +148,9 @@ export function poseCiguena(ave, tiempo) {
     ? 1 : suave(0.64, 0.93, Math.sin(tiempo * 0.43 + ave.fase));
   const aleteo = Math.sin(tiempo * TAU * 2.25 + ave.fase);
   return {
-    posada, plegado, aterrizando,
+    posada, plegado, aterrizando, duerme, acicalar, estirar,
+    mirar: Math.sin(tiempo * 0.31 + ave.fase) * 1.5 * despierta,
+    balanceo: Math.sin(tiempo * 0.23 + ave.fase) * 0.45 * despierta,
     ala: 0.1 + 0.055 * Math.sin(tiempo * 0.8 + ave.fase) + aleteo * 0.82 * batido,
     muneca: Math.sin(tiempo * TAU * 2.25 + ave.fase - 0.38) * 0.22 * batido,
     patas: Math.max(plegado, aterrizando),
@@ -199,36 +204,42 @@ export function pintarCiguena(ctx, ave, tiempo, noche) {
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   if (pose.posada) {
     ctx.scale(Math.cos(ave.rumbo) < 0 ? -1 : 1, 1);
-    const duerme = suave(0.2, 0.85, ave.suenio);
+    const { duerme, acicalar, estirar, mirar, balanceo } = pose;
     const respirar = Math.sin(tiempo * 1.3 + ave.fase) * 0.12;
     for (const x of duerme > 0.5 ? [-2] : [-2, 1.5]) {
-      linea(ctx, [{ x, y: 2 }, { x: x - 0.7, y: 7 }, { x, y: 12 }, { x: x + 2.5, y: 12.3 }], rojo, 0.75);
+      linea(ctx, [{ x: x + balanceo, y: 2 - estirar * 0.9 }, { x: x - 0.7 + balanceo * 0.3, y: 7 },
+        { x, y: 12 }, { x: x + 2.5, y: 12.3 }], rojo, 0.75);
     }
+    ctx.translate(balanceo, -estirar * 0.9);
     ctx.beginPath(); ctx.ellipse(-0.5, respirar + duerme * 2, 6, 4.4, -0.28, 0, TAU);
     ctx.fillStyle = blanco; ctx.fill(); ctx.strokeStyle = negro; ctx.lineWidth = 0.55; ctx.stroke();
-    forma(ctx, [{ x: -6.5, y: -1 }, { x: 2, y: 1 }, { x: 0, y: 4 }, { x: -8, y: 5 }, { x: -6, y: 1 }], negro);
+    forma(ctx, [{ x: -6.5 - estirar * 3, y: -1 - estirar }, { x: 2, y: 1 }, { x: 0, y: 4 + estirar },
+      { x: -8 - estirar * 4, y: 5 + estirar * 2 }, { x: -6 - estirar * 3, y: 1 }], negro);
     for (let i = 0; i < 5; i++) {
-      linea(ctx, [{ x: -4 + i * 1.2, y: -1 }, { x: -6 + i * 1.1, y: 3.8 }], sombra, 0.35);
+      linea(ctx, [{ x: -4 + i * 1.2, y: -1 }, { x: -6 + i * 1.1 - estirar * 3, y: 3.8 + estirar }], sombra, 0.35);
     }
-    const mirar = Math.sin(tiempo * 0.26 + ave.fase) * 0.7 * (1 - duerme);
     const cabeza = {
-      x: 4.5 * (1 - duerme) - 3 * duerme + mirar,
-      y: -11 * (1 - duerme) - 0.5 * duerme + Math.sin(tiempo * 0.21 + ave.fase) * 0.3 * (1 - duerme),
+      x: 4.5 * (1 - duerme) - 3 * duerme + mirar - acicalar * 7,
+      y: (-11 - estirar * 3.2) * (1 - duerme) - 0.5 * duerme + acicalar * 9.3
+        + Math.sin(tiempo * 0.21 + ave.fase) * 0.4 * (1 - duerme),
     };
     ctx.beginPath(); ctx.moveTo(3, -1 + respirar);
     ctx.bezierCurveTo(5 + mirar, -3, 1 + mirar, cabeza.y + 2, cabeza.x, cabeza.y);
     ctx.strokeStyle = negro; ctx.lineWidth = 3.7; ctx.stroke();
     ctx.strokeStyle = blanco; ctx.lineWidth = 2.6; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cabeza.x, cabeza.y, 2.5, 1.8, -0.2, 0, TAU);
+    ctx.save(); ctx.translate(cabeza.x, cabeza.y);
+    ctx.rotate((Math.sin(tiempo * 0.23 + ave.fase) * 0.16 + acicalar * (1.9 + Math.sin(tiempo * 3) * 0.12) - estirar * 0.12) * (1 - duerme));
+    ctx.beginPath(); ctx.ellipse(0, 0, 2.5, 1.8, -0.2, 0, TAU);
     ctx.fillStyle = blanco; ctx.fill(); ctx.strokeStyle = negro; ctx.lineWidth = 0.45; ctx.stroke();
     if (duerme < 0.8) {
-      forma(ctx, [{ x: cabeza.x + 2, y: cabeza.y - 0.4 }, { x: cabeza.x + 10, y: cabeza.y + 1.1 }, { x: cabeza.x + 2, y: cabeza.y + 0.65 }], rojo);
+      forma(ctx, [{ x: 2, y: -0.4 }, { x: 10, y: 1.1 }, { x: 2, y: 0.65 }], rojo);
     }
     if (duerme > 0.5 || Math.sin(tiempo * 0.72 + ave.fase) > 0.995) {
-      linea(ctx, [{ x: cabeza.x, y: cabeza.y - 0.1 }, { x: cabeza.x + 1.1, y: cabeza.y + 0.2 }], negro, 0.4);
+      linea(ctx, [{ x: 0, y: -0.1 }, { x: 1.1, y: 0.2 }], negro, 0.4);
     } else {
-      ctx.beginPath(); ctx.arc(cabeza.x + 0.7, cabeza.y - 0.3, 0.38, 0, TAU); ctx.fillStyle = negro; ctx.fill();
+      ctx.beginPath(); ctx.arc(0.7, -0.3, 0.38, 0, TAU); ctx.fillStyle = negro; ctx.fill();
     }
+    ctx.restore();
     ctx.restore();
     return;
   }

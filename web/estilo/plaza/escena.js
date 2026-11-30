@@ -1,4 +1,4 @@
-import { ANCHO, ALTO, NIDOS, estadoDe, brilloEstrella, proyectar, interpolarAstro, mezcla, rgb, suave, limita } from "./modelo.js";
+import { ANCHO, ALTO, NIDOS, estadoDe, brilloEstrella, proyectar, interpolarAstro, mezcla, rgb, suave, limita, minutosDe, fechaEnHora } from "./modelo.js";
 import { crearCiguenas, avanzarCiguenas, pintarCiguena, pintarNido } from "./ciguenas.js";
 import { crearVegetacion, pintarVegetacion } from "./vegetacion.js";
 import { pintarDiscoLunar } from "./luna.js";
@@ -46,11 +46,12 @@ export async function crearEscena(canvas, notificar, fallar) {
   let estado, siguiente, bandada, vegetacion, estrellas, claveVegetal;
   let activo = false, destruida = false, raf = 0, anterior = 0, ultimoDibujo = 0, acumulado = 0;
   let instante = Date.now(), fotogramas = 0, ultimoEstadoAves = "";
+  let horaElegida = null, cambioHora = false, rafHora = 0;
 
   function actualizarCielo() {
     estado = estadoDe(new Date(instante), catalogo);
     siguiente = estadoDe(new Date(instante + INTERVALO_CIELO), catalogo);
-    bandada ||= crearCiguenas(estado.actividad);
+    if (!bandada || cambioHora) bandada = crearCiguenas(estado.actividad);
     const { noche } = estado;
     const crepusculo = suave(-16, -4, estado.sol.altura) * (1 - suave(-3, 15, estado.sol.altura));
     const cima = mezcla([241, 246, 230], [8, 28, 23], noche);
@@ -93,7 +94,13 @@ export async function crearEscena(canvas, notificar, fallar) {
     }
     canvas.dataset.momento = estado.momento;
     canvas.dataset.estacion = estado.vegetal.estacion;
-    notificar(estado);
+    notificar({ ...estado, minutos: minutosDe(estado.fecha), simulada: horaElegida !== null });
+    cambioHora = false;
+  }
+
+  function actualizarReloj() {
+    instante = horaElegida ?? Date.now();
+    if (cambioHora || instante - estado.fecha.getTime() >= INTERVALO_CIELO || instante < estado.fecha.getTime()) actualizarCielo();
   }
 
   function posicion(antes, despues, t) {
@@ -152,7 +159,7 @@ export async function crearEscena(canvas, notificar, fallar) {
   }
 
   function errorDeDibujo(error) {
-    suspender(); destruida = true; observador.disconnect(); fallar(error);
+    suspender(); cancelAnimationFrame(rafHora); destruida = true; observador.disconnect(); fallar(error);
   }
 
   function fotograma(ahora) {
@@ -161,8 +168,7 @@ export async function crearEscena(canvas, notificar, fallar) {
     const intervalo = 1000 / 30, desdeDibujo = ahora - ultimoDibujo;
     if (desdeDibujo < intervalo) return;
     try {
-      instante = Date.now();
-      if (instante - estado.fecha.getTime() >= INTERVALO_CIELO || instante < estado.fecha.getTime()) actualizarCielo();
+      actualizarReloj();
       const dt = anterior ? Math.min((ahora - anterior) / 1000, 0.1) : 0;
       anterior = ahora; ultimoDibujo = ahora - (desdeDibujo % intervalo); acumulado += dt;
       while (acumulado >= PASO) {
@@ -195,15 +201,25 @@ export async function crearEscena(canvas, notificar, fallar) {
   observador.observe(canvas);
   canvas.addEventListener("contextlost", () => errorDeDibujo(new Error("Se perdio el contexto grafico")), { once: true });
   return {
+    fijarHora(minutos) {
+      if (destruida) return;
+      horaElegida = minutos === null ? null : fechaEnHora(new Date(), minutos).getTime();
+      cambioHora = true;
+      if (!rafHora) rafHora = requestAnimationFrame(() => {
+        rafHora = 0;
+        if (!cambioHora || destruida) return;
+        try { actualizarReloj(); dibujar(); } catch (error) { errorDeDibujo(error); }
+      });
+    },
     activar(continuar) {
       if (destruida) return;
       if (!continuar) { suspender(); return; }
       if (activo) return;
       try {
-        instante = Date.now(); actualizarCielo(); activo = true;
+        instante = horaElegida ?? Date.now(); actualizarCielo(); activo = true;
         raf = requestAnimationFrame(fotograma);
       } catch (error) { errorDeDibujo(error); }
     },
-    destruir() { suspender(); observador.disconnect(); destruida = true; },
+    destruir() { suspender(); cancelAnimationFrame(rafHora); observador.disconnect(); destruida = true; },
   };
 }

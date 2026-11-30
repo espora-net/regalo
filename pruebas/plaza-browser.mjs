@@ -78,6 +78,7 @@ try {
     try {
       const canvas = page.locator(".plaza canvas");
       const f = Number(await canvas.getAttribute("data-fotograma"));
+      assert.ok((await canvas.getAttribute("data-aves")).split(",").every((v) => v === "posada"));
       const antes = await canvas.evaluate(huella);
       await page.waitForTimeout(1500);
       const fotogramas = Number(await canvas.getAttribute("data-fotograma")) - f;
@@ -90,6 +91,28 @@ try {
       await page.waitForTimeout(400);
       assert.equal(await canvas.evaluate(huella), congelado);
       assert.equal(await canvas.getAttribute("data-fotograma"), fPausa);
+      const mando = page.locator('.plaza-hora input[type="range"]');
+      const relojReal = await page.evaluate(() => Date.now());
+      await mando.press("Home");
+      await page.waitForFunction(() => document.querySelector(".plaza-hora").dataset.simulada === "true"
+        && document.querySelector(".plaza canvas").dataset.momento === "noche");
+      assert.equal(await page.locator(".plaza-hora output").textContent(), "00:00");
+      assert.ok((await canvas.getAttribute("data-aves")).split(",").every((v) => v === "dormida"));
+      assert.equal(await page.locator(".plaza").getAttribute("data-pausa"), "true");
+      const nochePausa = await canvas.evaluate(huella);
+      await page.waitForTimeout(300);
+      assert.equal(await canvas.evaluate(huella), nochePausa, "Simular la hora no debe quitar la pausa");
+      await page.locator(".pie").screenshot({ path: `${SALIDA}/hora-noche-${movil ? "movil" : "escritorio"}.png` });
+      await mando.press("ArrowRight");
+      await page.waitForFunction(() => document.querySelector(".plaza-hora output").textContent === "00:05");
+      await mando.press("PageUp");
+      await page.waitForFunction(() => document.querySelector(".plaza-hora output").textContent === "01:05");
+      assert.equal(await page.evaluate(() => Date.now()), relojReal, "La simulacion no debe cambiar el reloj de Regalo");
+      await page.locator(".plaza-ahora").click();
+      await page.waitForFunction(() => document.querySelector(".plaza-hora").dataset.simulada === "false"
+        && document.querySelector(".plaza canvas").dataset.momento === "dia");
+      assert.equal(await page.locator(".plaza-hora output").textContent(), "14:00");
+      assert.ok((await canvas.getAttribute("data-aves")).split(",").every((v) => v === "posada"));
       await page.locator(".plaza-detalle summary").click();
       assert.ok(await page.locator(".plaza-detalle").getAttribute("open") !== null);
       await page.keyboard.press("Escape");
@@ -107,18 +130,28 @@ try {
       // Una eleccion manual prevalece; una pagina nueva respeta la preferencia del sistema.
       const lenguajes = await page.locator("[data-idioma]").count();
       if (lenguajes) {
+        await mando.press("Home");
+        await page.waitForFunction(() => document.querySelector(".plaza-hora").dataset.simulada === "true");
+        await page.locator('[data-idioma="es"]').click();
         await page.locator('[data-idioma="en"]').click();
         await page.waitForFunction(() => document.querySelector(".plaza-detalle summary").textContent === "About the landscape");
+        assert.equal(await page.locator(".plaza-hora label").textContent(), "Alcalá time");
+        assert.equal(await page.locator(".plaza-ahora").textContent(), "Now");
+        assert.equal(await page.locator(".plaza-hora output").textContent(), "00:00");
       }
       assert.deepEqual(errores, []); assert.deepEqual(csp, []);
-      datos.push({ dispositivo: movil ? "movil" : "escritorio", fotogramasEn1_5s: fotogramas, pausa: "correcta", fueraDePantalla: "sin fotogramas" });
+      datos.push({ dispositivo: movil ? "movil" : "escritorio", fotogramasEn1_5s: fotogramas, pausa: "correcta",
+        horaSimulada: "noche, teclado y vuelta a la hora real", relojDeRegalo: "sin cambios", fueraDePantalla: "sin fotogramas" });
     } finally { await contexto.close(); }
   }
 
   const huellas = [];
   for (const zona of ["Asia/Tokyo", "America/Los_Angeles"]) {
-    const { contexto, page } = await abrir({ fecha: "2026-11-25T23:00:00Z", reducido: true, zona });
+    const { contexto, page, errores, csp } = await abrir({ fecha: "2026-11-25T23:00:00Z", reducido: true, zona });
+    await page.locator('.plaza-hora input[type="range"]').press("End");
+    await page.waitForFunction(() => document.querySelector(".plaza-hora").dataset.simulada === "true");
     huellas.push(await page.locator("canvas").evaluate(huella));
+    assert.deepEqual(errores, []); assert.deepEqual(csp, []);
     await contexto.close();
   }
   assert.equal(huellas[0], huellas[1], "El cielo de Alcala no debe cambiar con la zona horaria del visitante");
@@ -151,5 +184,5 @@ if (problemas.length) {
   console.error(problemas.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log("Plaza: estaciones, cielo sur, movimiento, pausa, zona horaria, CSP y fallback correctos.");
+  console.log("Plaza: estaciones, cielo sur, movimiento, pausa, hora simulada, zona horaria, CSP y fallback correctos.");
 }

@@ -284,9 +284,16 @@ las plataformas de sus nidos, no a las agujas; de noche descansan con la cabeza 
 los rosales tienen brotación, copas, flores y caída gradual de hojas. Es una ilustración estacional, no meteorología
 ni un censo de aves. Fuentes, licencias y detalles: [`web/estilo/plaza/ORIGEN.md`](web/estilo/plaza/ORIGEN.md).
 
+Todas las cigüeñas empiezan en el nido. Vuelan de una en una, con descansos colectivos de 2–4 minutos entre
+aterrizaje y despegue; mientras están posadas miran, se acicalan y se desperezan suavemente.
+
 El pie tiene **Pausar/Animar paisaje** y **Sobre el paisaje**, también en inglés. Se carga cerca de la pantalla, se
 suspende fuera de ella y con la pestaña oculta, y respeta el movimiento reducido. Si no hay JavaScript o falla la
 carga, se conserva un grabado estático. La escena no lee ni modifica sorteos, enlaces, claves o ideas.
+
+La línea **Hora de Alcalá** simula otra hora de hoy, de 00:00 a 23:59; **Ahora** vuelve al reloj real. Funciona
+también en pausa, usa el huso de Alcalá y conserva la elección al cambiar el idioma. Las flechas desplazan
+cinco minutos y Re Pág/Av Pág una hora. No altera el reloj del navegador ni los formularios y se restablece al recargar.
 
 Pruebas en la máquina de desarrollo, desde la raíz de Regalo:
 
