@@ -76,6 +76,16 @@ export function traduceEstatico(raiz = document) {
   }
 }
 
+/** Vuelve a escribir todos los textos vivos (al cambiar de idioma, o un dato del que dependen, como el grupo o el tema). */
+export function refresca() {
+  for (const vivo of vivos) {
+    const nodo = vivo.ref.deref();
+    if (nodo) vivo.aplica(nodo);
+    else vivos.delete(vivo);
+  }
+  if (titulo) ponTitulo(titulo);
+}
+
 export function ponIdioma(lengua, { guarda = false } = {}) {
   if (!IDIOMAS.includes(lengua)) return;
   actual = lengua;
@@ -87,12 +97,7 @@ export function ponIdioma(lengua, { guarda = false } = {}) {
       // Sin almacenamiento (modo privado estricto): vale para esta visita.
     }
   }
-  for (const vivo of vivos) {
-    const nodo = vivo.ref.deref();
-    if (nodo) vivo.aplica(nodo);
-    else vivos.delete(vivo);
-  }
-  if (titulo) ponTitulo(titulo);
+  refresca();
   for (const boton of document.querySelectorAll("[data-idioma]")) {
     boton.setAttribute("aria-pressed", String(boton.dataset.idioma === lengua));
   }

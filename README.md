@@ -16,13 +16,15 @@ los nombres, las ideas o el mensaje, se muestran tal cual.
 
 ### Quien organiza
 
-1. Entra en **Crear un sorteo** y rellena el nombre, la fecha de la entrega, el presupuesto y un mensaje para la
-   familia (todo menos el nombre es opcional). Hace falta la **clave de creación**, que solo tiene quien mantiene Regalo,
+1. Entra en **Crear un sorteo**, elige **para quién es** (🏡 familia, 🍻 amigos o 💼 trabajo) y rellena el nombre, la
+   fecha de la entrega, el presupuesto y un mensaje para el grupo (todo menos el nombre es opcional). El grupo solo
+   cambia los textos y los ejemplos (el mensaje «para la familia», «para los amigos» o «para el equipo», la invitación
+   que se copia…) y se puede cambiar después; los sorteos anteriores a esta opción son de familia. Hace falta la **clave de creación**, que solo tiene quien mantiene Regalo,
    para que no pueda crear sorteos cualquiera.
 2. Recibirás dos enlaces:
    - **Enlace de organización**: es tu llave para gestionar el sorteo. **Guárdalo bien y no lo compartas**, porque no
      se puede recuperar. Se queda también guardado en ese navegador.
-   - **Enlace de invitación**: mándalo al grupo de la familia.
+   - **Enlace de invitación**: mándalo al grupo (de la familia, de los amigos o del trabajo).
 3. Desde la página de organización puedes:
    - ver quién se ha apuntado, cuántas ideas tiene cada cual y si ya ha abierto su sobre;
    - **añadir a alguien a mano**, por ejemplo a la abuela que no usa el móvil. Tu navegador le crea su enlace personal
@@ -161,12 +163,13 @@ regalo/
 │       └── vistas/           inicio, crear, organizar, invitacion, participante
 ├── api/                      Cloudflare Worker + D1
 │   ├── src/                  index.js (entrada y cron), http.js (CORS, cabeceras, errores), rutas.js
-│   ├── migrations/           Esquema de D1
+│   ├── migrations/           Esquema de D1 (0001 inicial; 0002 añade `grupo` a los sorteos)
 │   ├── test/unidad/          node:test: sorteo, cripto, normalización, diccionario de idiomas
 │   ├── test/integracion/     vitest dentro de workerd con D1 local
 │   ├── test/e2e/             Playwright (Chromium) contra wrangler dev y la web
 │   └── wrangler.toml
-├── arte/                     Archivo del maestro y cartel originales del paisaje, generador con Pillow
+├── arte/                     Archivo del maestro y cartel originales del paisaje, generador con Pillow;
+│                             temas/: plantilla y generador de web/temas.css
 ├── pruebas/                  Identidad estable, idiomas y ausencia de paisaje en navegador
 └── .github/workflows/        pruebas.yml, api.yml, pages.yml
 ```
@@ -247,6 +250,8 @@ Detalles de `test:e2e`:
   `wrangler dev` con D1 local en `127.0.0.1:8791`.
 - Recorre el flujo completo: crear, invitar, apuntarse tres, añadir a una a mano, exclusión, sorteo y que cada cual
   abra su sobre.
+- El pase móvil va con el tema Reyes Magos y el inglés con el Jersey navideño y un sorteo de trabajo, para recorrer
+  también los temas oscuros y el grupo.
 - Cambia ideas después de sortear y comprueba desde otra página que llegan al reabrir o actualizar el sobre, sin
   cambiar asignaciones, enlaces ni borradores. También comprueba el error de actualización y un sorteo rehecho.
 - La integración comprueba que editar ideas en dos sorteos ya hechos no cambia sus sobres, claves, enlaces,
@@ -277,12 +282,39 @@ GitHub Actions pasa esas pruebas y las de identidad visual en cada push y en cad
 Desde el 30/11/2026, Regalo usa un **verde oliva ligeramente más cálido** que la web principal:
 papel `#f9faf2`, tinta `#3e5135` y acento `#627547`, definidos en `regalo.css`.
 La base tipográfica y los componentes de `estilo/espora.css` siguen siendo de Espora,
-pero la paleta de la aplicación es estable: no cambia con la hora ni con el modo oscuro del dispositivo.
+pero la paleta de la aplicación es estable: no cambia con la hora ni con el modo oscuro del dispositivo
+(salvo que se elija otro tema; ver abajo).
 Se conservan el lacre rojo, los sobres, los controles y las dos lenguas.
 
 El pie es solo texto: enlace a Espora y aviso de ausencia de anuncios/rastreadores.
 `index.html` no incluye el grabado ni carga `plaza.js`: no hay lienzo, paisaje, barra horaria
 ni simulación día/noche, y tampoco se descargan sus recursos.
+
+### Temas
+
+El botón **Tema** de la cabecera (🌿 junto a ES/EN) cambia el aspecto en ese dispositivo; no viaja con el sorteo ni
+se manda al servidor. Se guarda en `localStorage` (`regalo:tema`) y se aplica antes de pintar, sin destello del tema
+anterior (`js/tema-inicial.js`, script clásico en `<head>`, compatible con la CSP).
+
+| Tema | Aspecto |
+| --- | --- |
+| 🌿 **Espora** (por defecto) | El verde oliva de siempre, sin decoración |
+| 🎅 **Papá Noel** | Papel crema, tinta verde abeto, acento rojo, gorro en el logo, ribete nevado y copos que caen |
+| 👑 **Reyes Magos** | Noche azul con oro: corona, estrellas que titilan, la estrella guía y las dunas con los tres camellos |
+| 🧶 **Jersey navideño** | Punto granate con cenefas de píxeles arriba y abajo, gorro de lana, lacre verde y nieve a saltos |
+| 🎉 **Fiesta** | Banderines de colores, gorrito de cumpleaños, confeti y acento rosa |
+
+Cada tema festivo pone además una pegatina en el sobre de la portada («¡Jo, jo, jo!», «¡Sus Majestades te ven!»…).
+Reyes y Jersey son oscuros (`color-scheme: dark`); el sobre sigue siendo de papel claro. La decoración es una capa
+fija detrás del contenido, atenuada en la columna de lectura, que no recibe clics ni lectores de pantalla y que se
+queda quieta con «reducir movimiento». Las piezas toman su posición de variables CSS por `nth-child`, no de estilos
+en línea. En la impresión no aparece nada de esto.
+
+`web/temas.css` es generado: se edita `arte/temas/temas.plantilla.css` y se ejecuta
+`python3 arte/temas/genera.py arte/temas/temas.plantilla.css web/temas.css` (semilla fija: mismo resultado cada vez).
+Para añadir un tema: su paleta y decoración en la plantilla, el id en `TEMAS` (`js/tema.js`) y en
+`js/tema-inicial.js`, el botón en `index.html` y los textos `tema.<id>`, `tema.<id>.detalle` y `tema.grito.<id>` en
+los dos idiomas. Las pruebas comprueban que las listas coinciden y que no falta ningún texto.
 
 **No sincronizar la carpeta `estilo/` completa entre sitios.** El paisaje vivo y sus pruebas se mantienen ahora en
 [`espora-net/web`](https://github.com/espora-net/web). Los maestros, el generador y los recursos antiguos
@@ -293,7 +325,7 @@ Pruebas en la máquina de desarrollo, desde la raíz de Regalo:
 ```sh
 python3 -m http.server 8799 --bind 127.0.0.1 --directory web
 # En otra terminal; cerrar el servidor anterior al terminar:
-BASE=http://127.0.0.1:8799 node pruebas/aplicacion-browser.mjs
+BASE=http://127.0.0.1:8799 node pruebas/aplicacion-browser.mjs   # además: los 5 temas, recordar al recargar, grupos
 # Comprobación de solo lectura; no abre sorteos ni modifica datos:
 BASE=https://regalo.espora.net node pruebas/aplicacion-browser.mjs
 ```

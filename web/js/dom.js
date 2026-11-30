@@ -122,9 +122,10 @@ export function fechaCorta(instante) {
   return new Intl.DateTimeFormat(LOCALES[idioma()], { day: "numeric", month: "long" }).format(Date.parse(instante));
 }
 
-/** Fecha, presupuesto y mensaje de quien organiza. */
+/** Grupo, fecha, presupuesto y mensaje de quien organiza. */
 export function fichaEvento(evento) {
   const filas = [];
+  if (evento.grupo) filas.push(h("div", {}, h("dt", {}, T("evento.grupo")), h("dd", {}, T(`grupo.${evento.grupo}`))));
   if (evento.fecha) filas.push(h("div", {}, h("dt", {}, T("evento.fecha")), h("dd", {}, T("evento.fecha_valor", { fecha: () => fechaLarga(evento.fecha) }))));
   if (evento.presupuesto) filas.push(h("div", {}, h("dt", {}, T("evento.presupuesto")), h("dd", {}, evento.presupuesto)));
   return [

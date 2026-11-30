@@ -559,6 +559,21 @@ describe("inscripción e invitación", () => {
     expect((await pide("PATCH", "/api/organizar", { cabeceras: org(organizador), cuerpo: { fecha: "ayer" } })).estado).toBe(400);
     expect((await pide("PATCH", "/api/organizar", { cabeceras: org(organizador), cuerpo: { nombre: "" } })).estado).toBe(400);
   });
+
+  it("guarda para quién es el sorteo (familia por defecto) y se puede cambiar", async () => {
+    const familia = await creaEvento();
+    expect((await pide("GET", "/api/invitacion", { cabeceras: inv(familia.invitacion) })).datos.evento.grupo).toBe("familia");
+    const trabajo = await creaEvento({ nombre: "Comida de empresa", grupo: "trabajo" });
+    expect((await pide("GET", "/api/organizar", { cabeceras: org(trabajo.organizador) })).datos.evento.grupo).toBe("trabajo");
+    expect((await filas("SELECT grupo FROM eventos WHERE id = ?1", trabajo.id))[0].grupo).toBe("trabajo");
+    const r = await pide("PATCH", "/api/organizar", { cabeceras: org(trabajo.organizador), cuerpo: { grupo: "amigos" } });
+    expect(r.datos.evento.grupo).toBe("amigos");
+    expect((await pide("GET", "/api/invitacion", { cabeceras: inv(trabajo.invitacion) })).datos.evento.grupo).toBe("amigos");
+    const malo = await pide("POST", "/api/eventos", { cabeceras: { "x-regalo-creador": CLAVE }, cuerpo: { nombre: "X", grupo: "vecinos" } });
+    expect(malo.estado).toBe(400);
+    expect(malo.datos.codigo).toBe("grupo");
+    expect((await pide("PATCH", "/api/organizar", { cabeceras: org(trabajo.organizador), cuerpo: { grupo: 3 } })).estado).toBe(400);
+  });
 });
 
 describe("borrado y caducidad", () => {

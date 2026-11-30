@@ -2,6 +2,8 @@
 
 import { misSorteos, olvida } from "../almacen.js";
 import { T, confirma, espora, h, sobre } from "../dom.js";
+import { TF, t } from "../idioma.js";
+import { temaActual } from "../tema.js";
 
 function sorteoGuardado(entrada, repinta) {
   const rol = entrada.tipo === "o" ? T("inicio.mis.organizas") : T("inicio.mis.participas", { nombre: entrada.persona ?? "" });
@@ -56,7 +58,13 @@ export function muestra(ctx, opciones = {}) {
           h("p", { class: "entrada" }, T("inicio.entrada")),
           h("p", { class: "acciones" }, h("a", { class: "boton", href: "#crear" }, T("inicio.crear")), h("span", { class: "nota" }, T("inicio.crear_nota"))),
         ),
-        h("div", { class: "portada-sobre" }, sobre(T("inicio.sobre_para"))),
+        h(
+          "div",
+          { class: "portada-sobre" },
+          sobre(T("inicio.sobre_para")),
+          // Pegatina del tema festivo (el de siempre no tiene).
+          h("span", { class: "grito", "aria-hidden": "true" }, TF(() => (temaActual() === "espora" ? "" : t(`tema.grito.${temaActual()}`)))),
+        ),
       ),
       hay ? mis : null,
       h(

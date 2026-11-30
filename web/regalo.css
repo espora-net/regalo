@@ -6,6 +6,7 @@
   --linea: #e1e6d2; --borde: #bbc6a2; --sombra: 62 81 53; --bien: #507036;
   --lacre: #9b2f2f;
   --lacre-oscuro: #7a2323;
+  --lacre-brillo: #bd4c4c;
   --sobre: #f6f1e6;
   --sobre-sombra: #ebe2cf;
   --tinta-suave: rgb(var(--sombra) / .28);
@@ -26,7 +27,8 @@
 .marca:hover .espora { transform: rotate(45deg) scale(1.06); }
 .marca span { line-height: 1; }
 .lema { grid-area: lema; }
-.idiomas { grid-area: idiomas; display: flex; align-items: center; gap: 0; color: var(--suave); font-size: .95rem; }
+.herramientas { grid-area: idiomas; display: flex; align-items: center; gap: .3rem .6rem; }
+.idiomas { display: flex; align-items: center; gap: 0; color: var(--suave); font-size: .95rem; }
 .idiomas span { opacity: .6; }
 .idiomas button {
   background: transparent; border: 0; color: var(--suave); padding: .55rem .5rem; min-width: 2.75rem; min-height: 2.75rem;
@@ -36,7 +38,7 @@
 .idiomas button[aria-pressed="true"] { color: var(--tinta); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 @media (max-width: 40rem) {
   .cabecera { grid-template-columns: auto 1fr; grid-template-areas: "marca idiomas" "lema lema"; padding-top: 1.4rem; }
-  .idiomas { justify-self: end; }
+  .herramientas { justify-self: end; }
   .marca { font-size: 2.1rem; }
 }
 
@@ -113,6 +115,32 @@ button[aria-busy="true"] { cursor: progress; }
 .interruptor label { font-weight: 500; }
 select { appearance: auto; }
 
+/* Para quién es el sorteo: tres tarjetas con un botón de opción nativo (invisible pero con foco y teclado). */
+.formulario fieldset.grupos { margin: .4rem 0 0; }
+.grupos legend { font: 500 1.0625rem/1.4 var(--serif); margin: .9rem 0 .3rem; }
+.opciones-grupo { display: grid; gap: .6rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 34rem) { .opciones-grupo { grid-template-columns: 1fr; } }
+.opcion-grupo {
+  position: relative; margin: 0; display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icono nombre" "icono detalle";
+  gap: 0 .7rem; align-items: center; padding: .75rem .9rem; font-weight: 400; cursor: pointer;
+  border: 1px solid var(--borde); border-radius: .7rem; background: color-mix(in srgb, var(--hoja) 70%, transparent);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.opcion-grupo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opcion-grupo .icono { grid-area: icono; font-size: 1.7rem; line-height: 1; }
+.opcion-grupo .nombre { grid-area: nombre; font: 400 1.35rem/1.1 var(--titular); }
+.opcion-grupo .detalle { grid-area: detalle; font-size: .85rem; line-height: 1.3; color: var(--suave); }
+.opcion-grupo:hover { border-color: var(--acento); }
+.opcion-grupo:has(input:checked) {
+  border-color: var(--acento); background: var(--hoja); box-shadow: inset 0 0 0 1px var(--acento), 0 12px 26px -20px rgb(var(--sombra) / .8);
+}
+.opcion-grupo:has(input:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .opcion-grupo:hover { transform: translateY(-2px); }
+  .opcion-grupo:has(input:checked) .icono { animation: grupo-salta .5s cubic-bezier(.3, 1.6, .5, 1); }
+}
+@keyframes grupo-salta { 40% { transform: translateY(-.35rem) rotate(-8deg) scale(1.15); } }
+
 /* Cajas de enlace (copiar / compartir) */
 .caja-enlace { margin-top: 1rem; }
 .caja-enlace label { margin-top: 0; }
@@ -183,7 +211,7 @@ select { appearance: auto; }
 .privacidad p { margin: .6rem 0 0; }
 .sello-pequeno {
   width: 3.2rem; height: 3.2rem; border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%; display: grid; place-items: center;
-  background: radial-gradient(circle at 36% 30%, #b94949 0, var(--lacre) 48%, var(--lacre-oscuro) 100%);
+  background: radial-gradient(circle at 36% 30%, var(--lacre-brillo) 0, var(--lacre) 48%, var(--lacre-oscuro) 100%);
   box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .25), 0 2px 5px rgba(80, 20, 20, .3);
 }
 .sello-pequeno svg { width: 60%; height: 60%; fill: rgba(255, 238, 232, .7); }
@@ -292,7 +320,7 @@ button.lacrado:hover { background: var(--lacre-oscuro); border-color: var(--lacr
 .lacre, .lacre-hueco { left: 50%; top: 56%; width: 21%; aspect-ratio: 1; transform: translate(-50%, -50%); }
 .lacre {
   display: grid; place-items: center; border-radius: 47% 53% 51% 49% / 53% 46% 54% 47%;
-  background: radial-gradient(circle at 36% 30%, #bd4c4c 0, var(--lacre) 46%, var(--lacre-oscuro) 100%);
+  background: radial-gradient(circle at 36% 30%, var(--lacre-brillo) 0, var(--lacre) 46%, var(--lacre-oscuro) 100%);
   box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .28), inset 0 2px 3px rgba(255, 255, 255, .12), 0 3px 6px rgba(80, 20, 20, .35);
 }
 .lacre::before { content: ""; position: absolute; inset: 13%; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14), 0 0 0 1px rgba(255, 255, 255, .1); }
@@ -332,5 +360,5 @@ button.lacrado:hover { background: var(--lacre-oscuro); border-color: var(--lacr
 .carta .secreto { text-align: center; font-style: italic; margin-top: 1.4rem; }
 
 @media print {
-  .idiomas, .acciones, .botones, .avisos { display: none !important; }
+  .herramientas, .acciones, .botones, .avisos, .decoracion, .grito { display: none !important; }
 }

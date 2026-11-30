@@ -98,6 +98,14 @@ export function ideas(valor) {
   return limpias;
 }
 
+/** Para quién es el sorteo. Solo cambia los textos; sin valor, «familia» (como todos los sorteos antiguos). */
+export const GRUPOS = Object.freeze(["familia", "amigos", "trabajo"]);
+export function grupo(valor) {
+  if (valor === undefined || valor === null || valor === "") return "familia";
+  if (!GRUPOS.includes(valor)) throw new ErrorDatos("El grupo tiene que ser familia, amigos o trabajo.", "grupo");
+  return valor;
+}
+
 /**
  * Fecha del sorteo (AAAA-MM-DD) o null. No se admiten fechas de hace más de 30 días ni a más de un año vista:
  * la fecha marca cuándo se borran los datos.

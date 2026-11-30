@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://regalo-api.carlos-hm.workers.dev; base-uri 'none'; form-action 'none'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <title>Regalo · amigo invisible</title>
-<meta name="description" content="El amigo invisible de la familia: cada cual entra con su enlace, ve a quién le regala y apunta sus ideas. Nadie, ni quien organiza, puede ver las parejas.">
+<meta name="description" content="El amigo invisible en familia, con amigos o en el trabajo: cada cual entra con su enlace, ve a quién le regala y apunta sus ideas. Nadie, ni quien organiza, puede ver las parejas.">
 <meta name="theme-color" content="#f9faf2">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -15,6 +15,8 @@
 <link rel="preload" href="estilo/fuentes/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo/espora.css">
 <link rel="stylesheet" href="regalo.css">
+<link rel="stylesheet" href="temas.css">
+<script src="js/tema-inicial.js"></script>
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -27,11 +29,41 @@
     </svg>
     <span>regalo</span>
   </a>
-  <p class="lema" data-t="cabecera.lema">El amigo invisible de la familia</p>
+  <p class="lema" data-t="cabecera.lema">El amigo invisible en familia, con amigos o en el trabajo</p>
+  <div class="herramientas">
+  <div class="temas">
+    <button type="button" id="tema-boton" class="tema-boton" aria-expanded="false" aria-controls="tema-menu">
+      <span class="tema-icono" aria-hidden="true">🌿</span><span class="tema-rotulo" data-t="tema.boton">Tema</span>
+    </button>
+    <div id="tema-menu" class="tema-menu" role="group" data-t-atributos="aria-label:tema.menu" hidden>
+      <p class="tema-menu-titulo" data-t="tema.menu" aria-hidden="true">Elige un tema</p>
+      <button type="button" class="tema-opcion" data-tema-opcion="espora" aria-pressed="true">
+        <span class="tema-muestra" data-muestra="espora" aria-hidden="true">🌿</span>
+        <span class="tema-texto"><span class="tema-nombre" data-t="tema.espora">Espora</span><span class="tema-detalle" data-t="tema.espora.detalle">El de siempre, verde oliva</span></span>
+      </button>
+      <button type="button" class="tema-opcion" data-tema-opcion="papanoel" aria-pressed="false">
+        <span class="tema-muestra" data-muestra="papanoel" aria-hidden="true">🎅</span>
+        <span class="tema-texto"><span class="tema-nombre" data-t="tema.papanoel">Papá Noel</span><span class="tema-detalle" data-t="tema.papanoel.detalle">Nieve, gorro rojo y mucho jo, jo, jo</span></span>
+      </button>
+      <button type="button" class="tema-opcion" data-tema-opcion="reyes" aria-pressed="false">
+        <span class="tema-muestra" data-muestra="reyes" aria-hidden="true">👑</span>
+        <span class="tema-texto"><span class="tema-nombre" data-t="tema.reyes">Reyes Magos</span><span class="tema-detalle" data-t="tema.reyes.detalle">Noche de estrellas y mucho oro</span></span>
+      </button>
+      <button type="button" class="tema-opcion" data-tema-opcion="jersey" aria-pressed="false">
+        <span class="tema-muestra" data-muestra="jersey" aria-hidden="true">🧶</span>
+        <span class="tema-texto"><span class="tema-nombre" data-t="tema.jersey">Jersey navideño</span><span class="tema-detalle" data-t="tema.jersey.detalle">Punto, renos y cero vergüenza</span></span>
+      </button>
+      <button type="button" class="tema-opcion" data-tema-opcion="fiesta" aria-pressed="false">
+        <span class="tema-muestra" data-muestra="fiesta" aria-hidden="true">🎉</span>
+        <span class="tema-texto"><span class="tema-nombre" data-t="tema.fiesta">Fiesta</span><span class="tema-detalle" data-t="tema.fiesta.detalle">Confeti para cumpleaños y celebraciones</span></span>
+      </button>
+    </div>
+  </div>
   <div class="idiomas" role="group" data-t-atributos="aria-label:cabecera.idioma">
     <button type="button" data-idioma="es" lang="es" aria-pressed="true" aria-label="Español">ES</button>
     <span aria-hidden="true">|</span>
     <button type="button" data-idioma="en" lang="en" aria-pressed="false" aria-label="English">EN</button>
+  </div>
   </div>
 </header>
 

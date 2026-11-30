@@ -5,6 +5,7 @@
 import { RE_TOKEN } from "./cripto.js";
 import { iniciaIdioma, limpiaVivos, ponTitulo, T, TE } from "./idioma.js";
 import { h } from "./dom.js";
+import { iniciaTema } from "./tema.js";
 import { olvida, misSorteos } from "./almacen.js";
 import * as inicio from "./vistas/inicio.js";
 import * as crear from "./vistas/crear.js";
@@ -91,5 +92,6 @@ async function enruta() {
 }
 
 iniciaIdioma();
+iniciaTema();
 window.addEventListener("hashchange", enruta);
 enruta();

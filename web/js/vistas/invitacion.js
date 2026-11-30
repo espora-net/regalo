@@ -69,7 +69,7 @@ export async function muestra(ctx, token) {
       "section",
       { class: "bloque apuntarse", "aria-labelledby": "apuntarse" },
       h("h2", { id: "apuntarse" }, T("inv.apuntarse")),
-      h("p", {}, T("inv.apuntarse_texto")),
+      h("p", {}, T(`inv.apuntarse_texto.${evento.grupo ?? "familia"}`)),
       h("form", { class: "formulario", novalidate: true, id: "formulario-apuntarse" }, nombre.nodo, ideas.nodo, error.nodo, h("p", { class: "acciones" }, boton)),
     );
     cuerpo.querySelector("form").addEventListener("submit", async (e) => {

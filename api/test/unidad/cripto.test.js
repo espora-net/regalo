@@ -90,12 +90,12 @@ describe("clave privada envuelta", () => {
 describe("sobres del sorteo (ECIES)", () => {
   it("ida y vuelta con la clave privada de quien regala", async () => {
     const p = await preparaParticipante();
-    const sobre = await cifraAsignacion(p.clave_publica, "evento1", "donante1", { receptor: "r1", sorteo: 3 });
+    const sobre = await cifraAsignacion(p.clave_publica, "evento1", "donante1", { receptor: "receptor-secreto-1", sorteo: 3 });
     assert.deepEqual(Object.keys(sobre).sort(), ["ct", "epk", "iv", "v"]);
     assert.equal(sobre.v, 1);
-    assert.ok(!JSON.stringify(sobre).includes("r1"));
+    assert.ok(!JSON.stringify(sobre).includes("receptor-secreto-1"));
     const privada = await abrePrivada(p.secreto, p.clave_privada_cifrada, p.clave_iv);
-    assert.deepEqual(await abreAsignacion(privada, "evento1", "donante1", sobre), { receptor: "r1", sorteo: 3 });
+    assert.deepEqual(await abreAsignacion(privada, "evento1", "donante1", sobre), { receptor: "receptor-secreto-1", sorteo: 3 });
   });
 
   it("no se abre con otro evento, otro donante, otra clave o si se toca", async () => {

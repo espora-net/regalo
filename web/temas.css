@@ -1,0 +1,236 @@
+/* Regalo · temas de este dispositivo (js/tema.js). «espora» es el de siempre y no cambia nada de regalo.css.
+   Cada tema festivo redefine la paleta, pone un adorno en la marca, una pegatina en la portada y una capa
+   decorativa (.decoracion, 28 piezas <i>) que no se puede tocar y que con «reducir movimiento» se queda quieta. */
+
+/* ---------- Selector ---------- */
+.temas { position: relative; }
+button.tema-boton {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .35rem .85rem .35rem .5rem;
+  color: var(--tinta); background: color-mix(in srgb, var(--hoja) 72%, transparent); border: 1px solid var(--borde);
+  border-radius: 99px; font: 500 .95rem/1 var(--serif);
+}
+button.tema-boton:hover, button.tema-boton[aria-expanded="true"] { color: var(--tinta); background: var(--hoja); border-color: var(--acento); }
+.tema-icono { display: inline-block; font-size: 1.2rem; line-height: 1; }
+@media (max-width: 26rem) { .tema-rotulo { display: none; } button.tema-boton { padding-right: .55rem; } }
+.tema-menu {
+  position: absolute; right: 0; top: calc(100% + .55rem); z-index: 20; width: min(20rem, calc(100vw - 2rem));
+  display: grid; gap: .2rem; padding: .55rem; color: var(--tinta); background: var(--papel);
+  border: 1px solid var(--borde); border-radius: .9rem; box-shadow: 0 26px 50px -22px rgb(var(--sombra) / .6);
+}
+.tema-menu[hidden] { display: none; }
+.tema-menu-titulo { margin: .25rem .55rem .35rem; font: italic 400 1.2rem/1.1 var(--titular); color: var(--suave); }
+button.tema-opcion {
+  display: grid; grid-template-columns: 2.6rem 1fr; align-items: center; gap: .75rem; width: 100%; padding: .45rem .6rem;
+  text-align: left; color: var(--tinta); background: transparent; border: 1px solid transparent; border-radius: .65rem;
+  font-weight: 400;
+}
+button.tema-opcion:hover { color: var(--tinta); background: var(--hoja); border-color: var(--linea); }
+button.tema-opcion[aria-pressed="true"] { background: var(--hoja); border-color: var(--acento); }
+.tema-texto { display: grid; gap: .05rem; }
+.tema-nombre { font: 400 1.2rem/1.1 var(--titular); }
+.tema-opcion[aria-pressed="true"] .tema-nombre::after { content: " ✓"; color: var(--acento); font-family: var(--serif); font-size: .9em; }
+.tema-detalle { font-size: .82rem; line-height: 1.25; color: var(--suave); }
+/* Las muestras tienen siempre sus propios colores, sea cual sea el tema puesto. */
+.tema-muestra {
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55), 0 3px 8px -3px rgb(0 0 0 / .35);
+}
+[data-muestra="espora"] { background: radial-gradient(circle at 30% 30%, #f9faf2 0 30%, #bbc6a2 31% 55%, #627547 56%); }
+[data-muestra="papanoel"] { background: radial-gradient(circle at 50% 120%, #fff 0 38%, #c8312c 39%); }
+[data-muestra="reyes"] { background: radial-gradient(circle at 70% 25%, #f3d27a 0 9%, transparent 10%), radial-gradient(circle at 30% 30%, #2a3374, #141a3d 70%); }
+[data-muestra="jersey"] { background: repeating-linear-gradient(135deg, #a8222f 0 .35rem, #1f6b45 .35rem .7rem, #fff4e2 .7rem .85rem); }
+[data-muestra="fiesta"] { background: conic-gradient(#e0457b 0 20%, #ffc93c 0 40%, #2bb3a8 0 60%, #4b7bec 0 80%, #ff8a3d 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .tema-icono { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+  button.tema-boton:hover .tema-icono { transform: rotate(-14deg) scale(1.18); }
+  .tema-menu:not([hidden]) { animation: menu-tema .22s cubic-bezier(.2, .8, .2, 1); transform-origin: top right; }
+  .tema-opcion .tema-muestra { transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .tema-opcion:hover .tema-muestra { transform: rotate(-10deg) scale(1.08); }
+}
+@keyframes menu-tema { from { opacity: 0; transform: translateY(-.4rem) scale(.97); } }
+
+/* ---------- Comunes a los temas festivos ---------- */
+.decoracion { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; display: none; }
+/* Detrás del texto la decoración se atenúa: luce en los márgenes y no estorba al leer (en móvil, todo es columna). */
+.decoracion {
+  --col: calc(var(--ancho) / 2);
+  mask-image: linear-gradient(to right, #000 calc(50% - var(--col) - 1.5rem), rgb(0 0 0 / .32) calc(50% - var(--col) + 2rem),
+    rgb(0 0 0 / .32) calc(50% + var(--col) - 2rem), #000 calc(50% + var(--col) + 1.5rem));
+}
+.cabecera, main, .pie { position: relative; z-index: 1; }
+.cabecera { z-index: 3; }
+:root:not([data-tema="espora"]) .decoracion { display: block; }
+.decoracion i { position: absolute; left: var(--x); top: var(--y); display: block; }
+.decoracion i:nth-child(1) { --x: 37.6%; --y: 89.1vh; --dur: 17.4s; --ret: -4.1s; --tam: 1.25rem; --vaiven: 1.6vw; --giro: -469deg; --brillo: 4.7s; }
+.decoracion i:nth-child(2) { --x: 4.4%; --y: 55.1vh; --dur: 10.0s; --ret: -16.3s; --tam: 1.01rem; --vaiven: 2.7vw; --giro: -344deg; --brillo: 4.8s; }
+.decoracion i:nth-child(3) { --x: 61.6%; --y: 79.5vh; --dur: 10.8s; --ret: -6.8s; --tam: 0.93rem; --vaiven: -4.8vw; --giro: -376deg; --brillo: 3.4s; }
+.decoracion i:nth-child(4) { --x: 35.3%; --y: 65.6vh; --dur: 15.2s; --ret: -1.4s; --tam: 0.87rem; --vaiven: -5.2vw; --giro: -423deg; --brillo: 5.4s; }
+.decoracion i:nth-child(5) { --x: 53.6%; --y: 9.3vh; --dur: 14.8s; --ret: -14.7s; --tam: 1.24rem; --vaiven: -0.6vw; --giro: 380deg; --brillo: 4.4s; }
+.decoracion i:nth-child(6) { --x: 43.9%; --y: 79.1vh; --dur: 13.9s; --ret: -3.2s; --tam: 1.34rem; --vaiven: 4.0vw; --giro: 386deg; --brillo: 3.7s; }
+.decoracion i:nth-child(7) { --x: 47.4%; --y: 22.6vh; --dur: 15.2s; --ret: -6.7s; --tam: 0.60rem; --vaiven: -4.4vw; --giro: -244deg; --brillo: 2.8s; }
+.decoracion i:nth-child(8) { --x: 62.7%; --y: 14.7vh; --dur: 18.2s; --ret: -16.8s; --tam: 1.16rem; --vaiven: -3.5vw; --giro: 293deg; --brillo: 3.4s; }
+.decoracion i:nth-child(9) { --x: 49.1%; --y: 45.9vh; --dur: 13.2s; --ret: -7.1s; --tam: 0.95rem; --vaiven: 5.1vw; --giro: 310deg; --brillo: 4.9s; }
+.decoracion i:nth-child(10) { --x: 69.7%; --y: 55.2vh; --dur: 15.1s; --ret: -4.4s; --tam: 0.56rem; --vaiven: 3.0vw; --giro: 346deg; --brillo: 4.6s; }
+.decoracion i:nth-child(11) { --x: 26.2%; --y: 76.0vh; --dur: 9.6s; --ret: -15.4s; --tam: 1.12rem; --vaiven: -5.6vw; --giro: -381deg; --brillo: 2.5s; }
+.decoracion i:nth-child(12) { --x: 40.7%; --y: 92.9vh; --dur: 16.0s; --ret: -2.9s; --tam: 0.84rem; --vaiven: -2.7vw; --giro: -510deg; --brillo: 2.5s; }
+.decoracion i:nth-child(13) { --x: 55.7%; --y: 92.8vh; --dur: 16.1s; --ret: -12.1s; --tam: 1.22rem; --vaiven: -5.1vw; --giro: -278deg; --brillo: 2.7s; }
+.decoracion i:nth-child(14) { --x: 78.5%; --y: 26.8vh; --dur: 16.2s; --ret: -13.1s; --tam: 0.78rem; --vaiven: -0.5vw; --giro: 446deg; --brillo: 3.4s; }
+.decoracion i:nth-child(15) { --x: 25.6%; --y: 7.2vh; --dur: 10.6s; --ret: -16.3s; --tam: 0.58rem; --vaiven: -2.3vw; --giro: 185deg; --brillo: 4.2s; }
+.decoracion i:nth-child(16) { --x: 14.9%; --y: 94.2vh; --dur: 18.5s; --ret: -4.5s; --tam: 0.91rem; --vaiven: 3.8vw; --giro: -268deg; --brillo: 3.2s; }
+.decoracion i:nth-child(17) { --x: 89.6%; --y: 75.1vh; --dur: 12.6s; --ret: -1.3s; --tam: 0.59rem; --vaiven: -4.8vw; --giro: -459deg; --brillo: 3.5s; }
+.decoracion i:nth-child(18) { --x: 2.2%; --y: 91.6vh; --dur: 10.4s; --ret: -1.5s; --tam: 1.23rem; --vaiven: 1.6vw; --giro: 485deg; --brillo: 5.4s; }
+.decoracion i:nth-child(19) { --x: 89.2%; --y: 6.3vh; --dur: 17.5s; --ret: -18.7s; --tam: 0.64rem; --vaiven: 4.4vw; --giro: -201deg; --brillo: 4.4s; }
+.decoracion i:nth-child(20) { --x: 92.8%; --y: 49.0vh; --dur: 17.0s; --ret: -15.3s; --tam: 1.19rem; --vaiven: -3.6vw; --giro: -333deg; --brillo: 2.8s; }
+.decoracion i:nth-child(21) { --x: 39.3%; --y: 60.6vh; --dur: 11.7s; --ret: -17.4s; --tam: 1.09rem; --vaiven: -1.4vw; --giro: 362deg; --brillo: 2.4s; }
+.decoracion i:nth-child(22) { --x: 8.8%; --y: 70.4vh; --dur: 14.0s; --ret: -15.5s; --tam: 0.71rem; --vaiven: -5.1vw; --giro: 195deg; --brillo: 3.7s; }
+.decoracion i:nth-child(23) { --x: 60.5%; --y: 89.0vh; --dur: 11.2s; --ret: -3.4s; --tam: 1.18rem; --vaiven: -4.4vw; --giro: -261deg; --brillo: 5.1s; }
+.decoracion i:nth-child(24) { --x: 68.2%; --y: 20.9vh; --dur: 18.8s; --ret: -17.0s; --tam: 0.87rem; --vaiven: -2.3vw; --giro: 487deg; --brillo: 2.8s; }
+.decoracion i:nth-child(25) { --x: 42.0%; --y: 5.7vh; --dur: 13.9s; --ret: -13.3s; --tam: 1.14rem; --vaiven: -1.9vw; --giro: 379deg; --brillo: 5.0s; }
+.decoracion i:nth-child(26) { --x: 84.4%; --y: 35.8vh; --dur: 17.6s; --ret: -3.9s; --tam: 1.05rem; --vaiven: 2.8vw; --giro: -407deg; --brillo: 2.6s; }
+.decoracion i:nth-child(27) { --x: 39.0%; --y: 77.2vh; --dur: 15.2s; --ret: -17.1s; --tam: 1.18rem; --vaiven: 5.3vw; --giro: 499deg; --brillo: 3.0s; }
+.decoracion i:nth-child(28) { --x: 31.5%; --y: 4.9vh; --dur: 17.7s; --ret: -9.4s; --tam: 0.75rem; --vaiven: 0.7vw; --giro: 299deg; --brillo: 2.2s; }
+
+/* Adorno sobre la espora de la marca */
+.marca { position: relative; }
+.marca::before {
+  content: none; position: absolute; left: -.5rem; top: -1.05rem; width: 2.3rem; height: 1.7rem; pointer-events: none;
+  background: var(--adorno) center / contain no-repeat; transform: rotate(-14deg); transform-origin: 60% 90%;
+}
+:root:not([data-tema="espora"]) .marca::before { content: ""; }
+
+/* Pegatina de la portada */
+.portada-sobre { position: relative; }
+.grito {
+  position: absolute; right: -2%; top: -9%; z-index: 5; max-width: 80%; padding: .45rem .95rem .5rem;
+  font: italic 400 clamp(1.15rem, 2.6vw, 1.5rem)/1 var(--titular); white-space: nowrap;
+  color: var(--grito-tinta, #fff); background: var(--grito-fondo, var(--acento)); border-radius: 99px;
+  box-shadow: 0 10px 18px -10px rgb(var(--sombra) / .8); transform: rotate(7deg);
+}
+:root[data-tema="espora"] .grito { display: none; }
+
+/* Bandas a lo ancho (arriba con body::before, abajo con body::after) */
+body::before, body::after { content: none; display: block; flex: none; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .grito { animation: grito-bota 3.4s ease-in-out infinite; }
+  :root:not([data-tema="espora"]) .marca:hover::before { animation: adorno-baila .7s ease-in-out; }
+}
+@keyframes grito-bota { 0%, 100% { transform: rotate(7deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-.3rem); } }
+@keyframes adorno-baila { 30% { transform: rotate(-26deg) translateY(-.15rem); } 65% { transform: rotate(-4deg); } }
+@keyframes cae {
+  0% { transform: translate3d(0, 0, 0) rotate(0); }
+  50% { transform: translate3d(var(--vaiven), 58vh, 0) rotate(calc(var(--giro) / 2)); }
+  100% { transform: translate3d(0, 118vh, 0) rotate(var(--giro)); }
+}
+
+/* Temas oscuros: lo que regalo.css fija en claro */
+:root[data-tema="reyes"], :root[data-tema="jersey"] { color-scheme: dark; }
+/* El sobre sigue siendo de papel claro: su rótulo va en tinta oscura aunque la página sea oscura. */
+:root[data-tema="reyes"] .sobre-para { color: #1d2452; }
+:root[data-tema="jersey"] .sobre-para { color: #6e1a24; }
+/* El lacre verde del jersey es oscuro: el nombre que toca se escribe con el verde claro del acento. */
+:root[data-tema="jersey"] .receptor { color: var(--acento); }
+:root[data-tema="reyes"] .error, :root[data-tema="jersey"] .error { background: rgb(0 0 0 / .22); }
+:root[data-tema="reyes"] .estado-sorteo.anulado, :root[data-tema="jersey"] .estado-sorteo.anulado { background: rgb(0 0 0 / .2); }
+:root[data-tema="reyes"] button.peligro, :root[data-tema="jersey"] button.peligro { color: #1d0d05; }
+:root[data-tema="reyes"] .sobre-papel, :root[data-tema="jersey"] .sobre-papel { background-color: #fffaf0; }
+:root[data-tema="reyes"] .interruptor input[role="switch"], :root[data-tema="jersey"] .interruptor input[role="switch"] { background: rgb(255 255 255 / .25); }
+
+/* ---------- Papá Noel: casa cálida, gorro rojo y nieve ---------- */
+:root[data-tema="papanoel"] {
+  --papel: #fdf4ee; --tinta: #1f4a34; --suave: #7a5a4f; --acento: #c8312c; --linea: #f0dbd0; --borde: #e2b6a7;
+  --hoja: #fffaf6; --sombra: 120 40 30; --bien: #1e6b40; --aviso: #9a3412;
+  --lacre: #c8312c; --lacre-oscuro: #8e1a17; --lacre-brillo: #e86a5c; --sobre: #fff8f1; --sobre-sombra: #f3dccf;
+  --adorno: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 32%22%3E %3Cpath d=%22M5 25C7 13 16 4 29 5c5 .4 8 4 8 9.5-3-3.8-8-4.3-12-1.2C20 17 15 22 5 25z%22 fill=%22%23c8312c%22/%3E %3Cpath d=%22M12 21c4-2 8-6 12-8.6%22 stroke=%22%239e1f1e%22 stroke-width=%221.2%22 fill=%22none%22 opacity=%22.5%22/%3E %3Crect x=%222%22 y=%2221.5%22 width=%2227%22 height=%228%22 rx=%224%22 fill=%22%23fff%22 stroke=%22%23e7d3cb%22/%3E %3Ccircle cx=%2237.5%22 cy=%2216%22 r=%224.6%22 fill=%22%23fff%22 stroke=%22%23e7d3cb%22/%3E%3C/svg%3E");
+}
+:root[data-tema="papanoel"] body::before {
+  content: ""; height: 1.15rem;
+  background:
+    radial-gradient(circle at 50% 0, #fff 0 .42rem, transparent .44rem) 0 .45rem / .95rem .7rem repeat-x,
+    linear-gradient(#d23a33, #a8211f) 0 0 / 100% .62rem no-repeat;
+  filter: drop-shadow(0 2px 2px rgb(140 40 30 / .22));
+}
+:root[data-tema="papanoel"] .decoracion i::before {
+  content: "\2744\FE0E"; display: block; font: 400 var(--tam)/1 "Apple Symbols", "Segoe UI Symbol", sans-serif; color: #a9c5dc; opacity: .8;
+}
+:root[data-tema="papanoel"] .decoracion i:nth-child(3n)::before { content: ""; width: calc(var(--tam) * .55); height: calc(var(--tam) * .55); border-radius: 50%; background: #c9dceb; }
+:root[data-tema="papanoel"] .decoracion i:nth-child(7n)::before { color: #e3b5ad; }
+
+/* ---------- Reyes Magos: noche de estrellas, oro y camellos ---------- */
+:root[data-tema="reyes"] {
+  --papel: #141a3d; --tinta: #f6ecd2; --suave: #c9bf9f; --acento: #e9b949; --linea: #2c3570; --borde: #4b5596;
+  --hoja: #1b2350; --sombra: 3 5 20; --bien: #9bd8a4; --aviso: #ffb27a;
+  --lacre: #c8962e; --lacre-oscuro: #8f6512; --lacre-brillo: #f6da8a; --sobre: #f6eedb; --sobre-sombra: #e2d5b5;
+  --adorno: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 32%22%3E %3Cpath d=%22M5 26 3 7l10 9 9-13 9 13 10-9-2 19z%22 fill=%22%23f1c24e%22 stroke=%22%239b6c0c%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E %3Crect x=%225%22 y=%2224%22 width=%2234%22 height=%225%22 rx=%221.5%22 fill=%22%23d9a22c%22 stroke=%22%239b6c0c%22 stroke-width=%221.3%22/%3E %3Ccircle cx=%2222%22 cy=%2218%22 r=%222.4%22 fill=%22%23c2304a%22/%3E%3Ccircle cx=%2212.5%22 cy=%2220%22 r=%221.7%22 fill=%22%232f6fd1%22/%3E%3Ccircle cx=%2231.5%22 cy=%2220%22 r=%221.7%22 fill=%22%232f9a5f%22/%3E %3Ccircle cx=%223%22 cy=%227%22 r=%222%22 fill=%22%23fff3c4%22/%3E%3Ccircle cx=%2222%22 cy=%223%22 r=%222%22 fill=%22%23fff3c4%22/%3E%3Ccircle cx=%2241%22 cy=%227%22 r=%222%22 fill=%22%23fff3c4%22/%3E%3C/svg%3E"); --grito-tinta: #1b1300;
+}
+:root[data-tema="reyes"] body {
+  background: var(--grano), radial-gradient(110% 70% at 85% -10%, #2b3480 0, transparent 62%), var(--papel);
+}
+:root[data-tema="reyes"] .boton-sorteo, :root[data-tema="reyes"] button.lacrado { color: #1b1300; }
+:root[data-tema="reyes"] .boton-sorteo:hover, :root[data-tema="reyes"] button.lacrado:hover { color: #fff6dc; }
+:root[data-tema="reyes"] .decoracion i {
+  width: calc(var(--tam) * .7); height: calc(var(--tam) * .7); background: #fff3c4; opacity: .75;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+:root[data-tema="reyes"] .decoracion i:nth-child(2n) { width: .22rem; height: .22rem; border-radius: 50%; clip-path: none; background: #fff; opacity: .55; }
+:root[data-tema="reyes"] .decoracion i:nth-child(n+20) { top: calc(var(--y) * .45); }
+/* La estrella que guía, con su cola */
+:root[data-tema="reyes"] .decoracion::before {
+  content: ""; position: absolute; right: 9%; top: 7rem; width: 2.6rem; height: 2.6rem; background: #fff6d6;
+  clip-path: polygon(50% 0, 58% 40%, 100% 50%, 58% 60%, 50% 100%, 42% 60%, 0 50%, 42% 40%);
+  filter: drop-shadow(0 0 .5rem #ffd76a) drop-shadow(0 0 1.4rem #f3c34a);
+}
+:root[data-tema="reyes"] .decoracion::after {
+  content: ""; position: absolute; right: calc(9% + 1.3rem); top: 8.2rem; width: 14rem; height: .18rem; transform-origin: 100% 50%;
+  transform: rotate(-24deg); background: linear-gradient(to left, rgb(255 230 160 / .85), transparent); border-radius: 99px;
+}
+:root[data-tema="reyes"] body::after {
+  content: ""; height: 3.6rem; margin-top: -1rem; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 56%22 preserveAspectRatio=%22xMidYMax slice%22%3E%3Cpath d=%22M0 46q60-14 120-4t110-8 90 6v16H0z%22 fill=%22%230f1640%22/%3E%3Cg transform=%22translate(150 0) scale(0.9)%22 fill=%22%230b1030%22%3E%3Cellipse cx=%2220%22 cy=%2222%22 rx=%2213%22 ry=%226%22/%3E%3Cellipse cx=%2217%22 cy=%2216.5%22 rx=%226%22 ry=%225%22/%3E%3Crect x=%2210%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Crect x=%2215%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2224%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2229%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Cpath d=%22M31 21q5-2 5-10l2-1 4 1v3h-3q-.5 8-6 11z%22/%3E%3Cpath d=%22M14 12l3-8 3 8z%22/%3E%3Ccircle cx=%2217%22 cy=%224.5%22 r=%222%22/%3E%3Cpath d=%22M15 2.6l1-1.6 1 1.2 1-1.2 1 1.6z%22 fill=%22%23e9b949%22/%3E%3C/g%3E%3Cg transform=%22translate(196 0) scale(0.85)%22 fill=%22%230b1030%22%3E%3Cellipse cx=%2220%22 cy=%2222%22 rx=%2213%22 ry=%226%22/%3E%3Cellipse cx=%2217%22 cy=%2216.5%22 rx=%226%22 ry=%225%22/%3E%3Crect x=%2210%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Crect x=%2215%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2224%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2229%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Cpath d=%22M31 21q5-2 5-10l2-1 4 1v3h-3q-.5 8-6 11z%22/%3E%3Cpath d=%22M14 12l3-8 3 8z%22/%3E%3Ccircle cx=%2217%22 cy=%224.5%22 r=%222%22/%3E%3Cpath d=%22M15 2.6l1-1.6 1 1.2 1-1.2 1 1.6z%22 fill=%22%23e9b949%22/%3E%3C/g%3E%3Cg transform=%22translate(240 0) scale(0.8)%22 fill=%22%230b1030%22%3E%3Cellipse cx=%2220%22 cy=%2222%22 rx=%2213%22 ry=%226%22/%3E%3Cellipse cx=%2217%22 cy=%2216.5%22 rx=%226%22 ry=%225%22/%3E%3Crect x=%2210%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Crect x=%2215%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2224%22 y=%2225%22 width=%222.4%22 height=%2212%22/%3E%3Crect x=%2229%22 y=%2224%22 width=%222.4%22 height=%2213%22/%3E%3Cpath d=%22M31 21q5-2 5-10l2-1 4 1v3h-3q-.5 8-6 11z%22/%3E%3Cpath d=%22M14 12l3-8 3 8z%22/%3E%3Ccircle cx=%2217%22 cy=%224.5%22 r=%222%22/%3E%3Cpath d=%22M15 2.6l1-1.6 1 1.2 1-1.2 1 1.6z%22 fill=%22%23e9b949%22/%3E%3C/g%3E%3Cpath d=%22M0 50q80-10 160 0t160-2v8H0z%22 fill=%22%230b1030%22/%3E%3C/svg%3E") center bottom / auto 100% repeat-x;
+}
+
+/* ---------- Jersey navideño: punto, píxeles y cero vergüenza ---------- */
+:root[data-tema="jersey"] {
+  --papel: #7c1b25; --tinta: #fff4e2; --suave: #f3cdbf; --acento: #a8e6b4; --linea: #9a3540; --borde: #c46a70;
+  --hoja: #6a1520; --sombra: 30 0 5; --bien: #a8e6b4; --aviso: #ffcf8a;
+  --lacre: #1f6b45; --lacre-oscuro: #134a2f; --lacre-brillo: #45a274; --sobre: #fff4e2; --sobre-sombra: #ecd9bd;
+  --adorno: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 32%22%3E %3Cpath d=%22M6 25C6 13 13 7 22 7s16 6 16 18z%22 fill=%22%231f6b45%22/%3E %3Cpath d=%22M7.4 18h29.2M6.3 22h31.4%22 stroke=%22%23fff4e2%22 stroke-width=%222.2%22 stroke-dasharray=%222.2 1.6%22/%3E %3Crect x=%224%22 y=%2223%22 width=%2236%22 height=%227%22 rx=%222.5%22 fill=%22%23fff4e2%22/%3E %3Cpath d=%22M6 26.5h32%22 stroke=%22%23c8312c%22 stroke-width=%222%22 stroke-dasharray=%223 2%22/%3E %3Ccircle cx=%2222%22 cy=%226%22 r=%224.8%22 fill=%22%23c8312c%22/%3E%3Ccircle cx=%2220.5%22 cy=%224.6%22 r=%221.4%22 fill=%22%23e3655e%22/%3E%3C/svg%3E"); --grito-fondo: #1f6b45; --grito-tinta: #fff4e2;
+}
+:root[data-tema="jersey"] body { background: var(--grano), url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2214%22 height=%2216%22 viewBox=%220 0 14 16%22%3E %3Cpath d=%22M1 1l6 6 6-6M1 9l6 6 6-6%22 fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%22.09%22 stroke-width=%222.2%22/%3E%3C/svg%3E") 0 0 / 14px 16px, var(--papel); }
+:root[data-tema="jersey"] body::before, :root[data-tema="jersey"] body::after {
+  content: ""; height: 2.25rem; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 16%22 shape-rendering=%22crispEdges%22%3E%3Crect width=%2224%22 height=%2216%22 fill=%22%23a8222f%22/%3E%3Crect x=%220%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%221%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%222%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%223%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%224%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%225%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%226%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%227%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%228%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%229%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2210%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2211%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2212%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2213%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2214%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2215%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2216%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2218%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2219%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2220%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2221%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2222%22 y=%220%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2223%22 y=%221%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%220%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%221%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%222%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%223%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%224%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%225%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%226%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%227%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%228%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%229%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2210%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2211%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2212%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2213%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2214%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2215%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2216%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2218%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2219%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2220%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2221%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2222%22 y=%2215%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2223%22 y=%2214%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%225%22 y=%224%22 width=%222%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%224%22 y=%225%22 width=%224%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%225%22 y=%226%22 width=%222%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%223%22 y=%227%22 width=%226%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%224%22 y=%228%22 width=%224%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%222%22 y=%229%22 width=%228%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%225%22 y=%2210%22 width=%222%22 height=%221%22 fill=%22%231f6b45%22/%3E%3Crect x=%2217%22 y=%225%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%228%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%229%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2215%22 y=%227%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2216%22 y=%227%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2218%22 y=%227%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2219%22 y=%227%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2216%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2218%22 y=%226%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2216%22 y=%228%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2218%22 y=%228%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2217%22 y=%227%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2214%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2220%22 y=%224%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2214%22 y=%2210%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3Crect x=%2220%22 y=%2210%22 width=%221%22 height=%221%22 fill=%22%23fff4e2%22/%3E%3C/svg%3E") 0 0 / 3.4rem 2.25rem repeat-x; image-rendering: pixelated;
+}
+:root[data-tema="jersey"] .decoracion i { width: .36rem; height: .36rem; background: #fff4e2; opacity: .55; }
+:root[data-tema="jersey"] .decoracion i:nth-child(4n) { width: .5rem; height: .18rem; box-shadow: 0 0 0 0 transparent; background: #a8e6b4; }
+:root[data-tema="jersey"] .grito { border: 2px dashed #fff4e2; }
+
+/* ---------- Fiesta: banderines y confeti ---------- */
+:root[data-tema="fiesta"] {
+  --papel: #fff8ee; --tinta: #2b2244; --suave: #6b5f80; --acento: #d63f74; --linea: #f1dfe2; --borde: #e3c2cb;
+  --hoja: #ffffff; --sombra: 80 40 90; --bien: #2f7a4f; --aviso: #a3401a;
+  --lacre: #e0457b; --lacre-oscuro: #a82657; --lacre-brillo: #ff8db3; --sobre: #fffaf0; --sobre-sombra: #f6e1d3;
+  --adorno: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 32%22%3E %3Cpath d=%22M10 29 23 3l11 26z%22 fill=%22%23ffd34d%22/%3E %3Cpath d=%22M13 23l17-6M16.6 15.6l11-4M11 28.6l22-6.4%22 stroke=%22%23e0457b%22 stroke-width=%223%22/%3E %3Cpath d=%22M10 29 23 3l11 26z%22 fill=%22none%22 stroke=%22%23b78400%22 stroke-width=%221%22/%3E %3Ccircle cx=%2223%22 cy=%223.4%22 r=%223.2%22 fill=%22%232bb3a8%22/%3E%3Cpath d=%22M8 29.5h28%22 stroke=%22%234b7bec%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); --grito-fondo: #ffc93c; --grito-tinta: #2b2244;
+}
+:root[data-tema="fiesta"] body::before { content: ""; height: 2.4rem; margin-bottom: -1rem; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 22%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 5q30 6 60 2t60 -2%22 fill=%22none%22 stroke=%22%236b5f80%22 stroke-width=%221%22/%3E%3Cpath d=%22M2 6l9 0-4.5 13z%22 fill=%22%23e0457b%22/%3E%3Cpath d=%22M14 8l9 0-4.5 13z%22 fill=%22%23ffc93c%22/%3E%3Cpath d=%22M26 6l9 0-4.5 13z%22 fill=%22%232bb3a8%22/%3E%3Cpath d=%22M38 8l9 0-4.5 13z%22 fill=%22%234b7bec%22/%3E%3Cpath d=%22M50 6l9 0-4.5 13z%22 fill=%22%23ff8a3d%22/%3E%3Cpath d=%22M62 8l9 0-4.5 13z%22 fill=%22%23e0457b%22/%3E%3Cpath d=%22M74 6l9 0-4.5 13z%22 fill=%22%23ffc93c%22/%3E%3Cpath d=%22M86 8l9 0-4.5 13z%22 fill=%22%232bb3a8%22/%3E%3Cpath d=%22M98 6l9 0-4.5 13z%22 fill=%22%234b7bec%22/%3E%3Cpath d=%22M110 8l9 0-4.5 13z%22 fill=%22%23ff8a3d%22/%3E%3C/svg%3E") 0 0 / 15rem 2.4rem repeat-x; }
+:root[data-tema="fiesta"] .decoracion i { width: calc(var(--tam) * .45); height: calc(var(--tam) * .8); border-radius: 1px; background: #e0457b; opacity: .85; }
+:root[data-tema="fiesta"] .decoracion i:nth-child(5n+1) { background: #ffc93c; }
+:root[data-tema="fiesta"] .decoracion i:nth-child(5n+2) { background: #2bb3a8; }
+:root[data-tema="fiesta"] .decoracion i:nth-child(5n+3) { background: #4b7bec; border-radius: 50%; height: calc(var(--tam) * .45); }
+:root[data-tema="fiesta"] .decoracion i:nth-child(5n+4) { background: #ff8a3d; }
+
+/* ---------- Movimiento (solo si no se ha pedido reducirlo) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-tema="papanoel"] .decoracion i, :root[data-tema="jersey"] .decoracion i, :root[data-tema="fiesta"] .decoracion i {
+    top: -8vh; animation: cae var(--dur) linear var(--ret) infinite;
+  }
+  :root[data-tema="jersey"] .decoracion i { animation-timing-function: steps(40); animation-duration: calc(var(--dur) * 1.4); }
+  :root[data-tema="fiesta"] .decoracion i { animation-name: confeti; animation-duration: calc(var(--dur) * .8); }
+  :root[data-tema="reyes"] .decoracion i { animation: titila var(--brillo) ease-in-out var(--ret) infinite; }
+  :root[data-tema="reyes"] .decoracion::before { animation: guia 4s ease-in-out infinite; }
+}
+@keyframes confeti {
+  0% { transform: translate3d(0, 0, 0) rotate3d(1, .3, 0, 0deg); }
+  50% { transform: translate3d(var(--vaiven), 58vh, 0) rotate3d(1, .3, 0, calc(var(--giro) * 1.5)); }
+  100% { transform: translate3d(0, 118vh, 0) rotate3d(1, .3, 0, calc(var(--giro) * 3)); }
+}
+@keyframes titila { 0%, 100% { opacity: .2; transform: scale(.7); } 50% { opacity: .95; transform: scale(1.1); } }
+@keyframes guia { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(8deg); } }

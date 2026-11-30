@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { IDIOMAS, T, idiomaInicial, t, textoDeError } from "../../../web/js/idioma.js";
-import { ErrorDatos, nombrePersona } from "../../../web/js/normaliza.js";
+import { ErrorDatos, GRUPOS, nombrePersona } from "../../../web/js/normaliza.js";
+import { TEMAS } from "../../../web/js/tema.js";
 import { TEXTOS } from "../../../web/js/textos.js";
 
 const RAIZ = fileURLToPath(new URL("../../../", import.meta.url));
@@ -18,8 +19,13 @@ const ficheros = (dir, extension) =>
 const parametros = (valor) =>
   [...new Set([valor].flat().flatMap((v) => (typeof v === "object" ? Object.values(v) : [v])).flatMap((v) => [...v.matchAll(/\{(\w+)\}/g)].map((m) => m[1])))].sort();
 
-// Claves que se construyen en tiempo de ejecución (`error.${codigo}`, `campo.${campo}`, `inicio.paso${n}…`).
-const DINAMICAS = /^(error\.|campo\.|inicio\.paso\d\.)/;
+// Claves que se construyen en tiempo de ejecución (`error.${codigo}`, `campo.${campo}`, `inicio.paso${n}…`, las que
+// cambian según el grupo del sorteo y las de los temas). Las de grupo y tema se comprueban aparte, una por una.
+const SEGUN_GRUPO = ["grupo.{g}", "grupo.{g}.detalle", "crear.nombre_ejemplo.{g}", "crear.mensaje.{g}", "crear.hecho_entrada.{g}", "crear.inv_texto.{g}", "org.invitacion_texto.{g}", "inv.apuntarse_texto.{g}"];
+const SEGUN_TEMA = ["tema.{t}", "tema.{t}.detalle"];
+const DINAMICAS = new RegExp(
+  `^(error\\.|campo\\.|inicio\\.paso\\d\\.|tema\\.grito\\.|${[...SEGUN_GRUPO, ...SEGUN_TEMA].map((k) => k.replace(/\./g, "\\.").replace(/\{[gt]\}/, "[a-z]+")).join("$|")}$)`,
+);
 
 describe("diccionario de textos", () => {
   it("tiene castellano e inglés", () => {
@@ -80,6 +86,22 @@ describe("diccionario de textos", () => {
     assert.deepEqual(faltan, [], "claves usadas que no están en textos.js");
     const sobran = Object.keys(TEXTOS.es).filter((k) => !usadas.has(k) && !DINAMICAS.test(k));
     assert.deepEqual(sobran, [], "claves de textos.js que no usa nadie");
+  });
+
+  it("cada grupo y cada tema tienen todos sus textos (y no hay de grupos o temas que no existen)", () => {
+    const esperadas = [
+      ...GRUPOS.flatMap((g) => SEGUN_GRUPO.map((k) => k.replace("{g}", g))),
+      ...TEMAS.flatMap((tema) => SEGUN_TEMA.map((k) => k.replace("{t}", tema))),
+      ...TEMAS.filter((tema) => tema !== "espora").map((tema) => `tema.grito.${tema}`),
+    ];
+    assert.deepEqual(esperadas.filter((k) => !(k in TEXTOS.es)), []);
+    const patrones = SEGUN_GRUPO.map((k) => [new RegExp(`^${k.replace(/\./g, "\\.").replace("{g}", "([a-z]+)")}$`), GRUPOS]);
+    patrones.push([/^tema\.grito\.([a-z]+)$/, TEMAS]);
+    const sobran = Object.keys(TEXTOS.es).filter((k) => patrones.some(([re, validos]) => re.test(k) && !validos.includes(re.exec(k)[1])));
+    assert.deepEqual(sobran, []);
+    // tema-inicial.js (sin módulos) repite la lista de temas: tiene que ser la misma.
+    const inicial = readFileSync(join(WEB, "js", "tema-inicial.js"), "utf8");
+    assert.match(inicial, new RegExp(`var temas = ${JSON.stringify(TEMAS).replace(/[[\]]/g, "\\$&").replace(/,/g, ", ")};`));
   });
 
   it("hay texto para cada código de error de la API y de los módulos comunes", () => {

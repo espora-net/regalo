@@ -1,7 +1,7 @@
 {
   "name": "Regalo · amigo invisible",
   "short_name": "Regalo",
-  "description": "El amigo invisible de la familia, de espora.",
+  "description": "El amigo invisible en familia, con amigos o en el trabajo, de espora.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

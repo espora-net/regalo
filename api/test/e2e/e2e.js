@@ -44,11 +44,11 @@ const PASES = [
     ideas: ["Un libro de cocina de cuchara", "Calcetines de lana gorditos"],
   },
   {
-    nombre: "movil", lengua: "es", locale: "es-ES", ...MOVIL, reducedMotion: "reduce", evento: "Reyes con los primos",
+    nombre: "movil", lengua: "es", locale: "es-ES", ...MOVIL, reducedMotion: "reduce", tema: "reyes", evento: "Reyes con los primos",
     personas: ["Lucía", "Mateo", "Óscar"], aMano: "Tío Julián", ideas: ["Una taza grande", "Puzle de 1000 piezas"],
   },
   {
-    nombre: "ingles", lengua: "en", locale: "en-US", ...ESCRITORIO, evento: "Christmas with the cousins",
+    nombre: "ingles", lengua: "en", locale: "en-US", ...ESCRITORIO, tema: "jersey", grupo: "trabajo", evento: "Christmas with the cousins",
     personas: ["Alice", "Ben", "Chloe"], aMano: "Grandma Pat", cambiaIdioma: true, ideas: ["A cookbook", "Warm woolly socks"],
   },
 ];
@@ -146,6 +146,7 @@ async function pase(navegador, p) {
     await contexto.addInitScript(() =>
       document.addEventListener("securitypolicyviolation", (e) => console.error(`CSP: ${e.violatedDirective} ${e.blockedURI}`)),
     );
+    if (p.tema) await contexto.addInitScript((tema) => localStorage.setItem("regalo:tema", tema), p.tema);
     contextos.push(contexto);
     const pagina = await contexto.newPage();
     pagina.on("console", (m) => {
@@ -216,7 +217,9 @@ async function pase(navegador, p) {
   const fecha = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
   await org.getByLabel(tx("crear.fecha")).fill(fecha);
   await org.getByLabel(tx("crear.presupuesto")).fill(p.lengua === "es" ? "unos 30 €" : "about £25");
-  await org.getByLabel(tx("crear.mensaje")).fill(
+  const grupo = p.grupo ?? "familia";
+  if (grupo !== "familia") await org.click(`label[data-grupo="${grupo}"]`);
+  await org.getByLabel(tx(`crear.mensaje.${grupo}`)).fill(
     p.lengua === "es" ? "Comemos el 25 a las dos en casa.\nLista de la compra: https://example.com/comida" : "Lunch on the 25th at two.\nShopping list: https://example.com/lunch",
   );
   const clave = org.getByLabel(tx("crear.clave"), { exact: true });
@@ -227,6 +230,7 @@ async function pase(navegador, p) {
   await org.waitForTimeout(150);
   permitidos = [];
   paso("clave de creación equivocada → error claro");
+  assert.equal(await org.locator("html").getAttribute("data-tema"), p.tema ?? "espora");
   await captura(org, "crear");
   await clave.fill(CLAVE);
   if (p.isMobile) await org.getByLabel(tx("crear.recordar")).check();
@@ -308,6 +312,7 @@ async function pase(navegador, p) {
   await org.getByRole("button", { name: tx("org.excl_anadir") }).click();
   await org.locator(".exclusiones li").waitFor();
   paso(`exclusión ${a} ⇄ ${b}`);
+  await org.locator("dd", { hasText: tx(`grupo.${p.grupo ?? "familia"}`) }).first().waitFor();
   await captura(org, "organizar");
 
   await org.locator(".boton-sorteo").click();

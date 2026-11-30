@@ -5,6 +5,7 @@ import {
   LIMITES,
   claveNombre,
   fecha,
+  grupo,
   ideas,
   limpia,
   mensaje,
@@ -59,6 +60,15 @@ describe("campos", () => {
     assert.throws(() => presupuesto("x".repeat(41)), /40/);
     assert.equal(mensaje("Línea 1\nLínea 2"), "Línea 1\nLínea 2");
     assert.throws(() => mensaje("x".repeat(501)), /500/);
+  });
+
+  it("grupo: familia por defecto, y solo familia, amigos o trabajo", () => {
+    assert.equal(grupo(undefined), "familia");
+    assert.equal(grupo(""), "familia");
+    assert.equal(grupo("amigos"), "amigos");
+    assert.equal(grupo("trabajo"), "trabajo");
+    assert.throws(() => grupo("vecinos"), (err) => err instanceof ErrorDatos && err.codigo === "grupo");
+    assert.throws(() => grupo(["trabajo"]), (err) => err.codigo === "grupo");
   });
 
   it("clave de nombre sin tildes, mayúsculas ni espacios de más", () => {

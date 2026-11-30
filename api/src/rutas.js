@@ -40,6 +40,7 @@ function eventoPublico(e) {
     fecha: e.fecha,
     presupuesto: e.presupuesto,
     mensaje: e.mensaje,
+    grupo: e.grupo ?? "familia",
     estado: e.estado,
     sorteo: e.sorteo,
     sorteado_en: e.sorteado_en,
@@ -271,14 +272,15 @@ async function creaEvento(request, env) {
   const fecha = N.fecha(cuerpo.fecha);
   const presupuesto = N.presupuesto(cuerpo.presupuesto);
   const mensaje = N.mensaje(cuerpo.mensaje);
+  const grupo = N.grupo(cuerpo.grupo);
   const id = nuevoId(12);
   const organizador = nuevoToken();
   const invitacion = nuevoToken();
   const creado = ahora();
   await env.DB.prepare(
     `INSERT INTO eventos (id, nombre, fecha, presupuesto, mensaje, organizador_hash, invitacion_hash, invitacion_cifrada,
-       creado, actualizado, caduca)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10)`,
+       creado, actualizado, caduca, grupo)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11)`,
   )
     .bind(
       id,
@@ -291,6 +293,7 @@ async function creaEvento(request, env) {
       await cifraConToken(organizador, INFO_INVITACION, invitacion),
       creado,
       calculaCaduca(fecha, creado),
+      grupo,
     )
     .run();
   return json({ id, organizador, invitacion }, 201);
@@ -309,6 +312,7 @@ async function editaEvento(request, env) {
   if ("fecha" in cuerpo && (cuerpo.fecha || null) !== evento.fecha) cambios.fecha = N.fecha(cuerpo.fecha);
   if ("presupuesto" in cuerpo) cambios.presupuesto = N.presupuesto(cuerpo.presupuesto);
   if ("mensaje" in cuerpo) cambios.mensaje = N.mensaje(cuerpo.mensaje);
+  if ("grupo" in cuerpo) cambios.grupo = N.grupo(cuerpo.grupo);
   if ("inscripcion_abierta" in cuerpo) {
     if (typeof cuerpo.inscripcion_abierta !== "boolean") throw new ErrorHttp(400, "«inscripcion_abierta» tiene que ser sí o no.", { codigo: "datos" });
     cambios.inscripcion_abierta = cuerpo.inscripcion_abierta ? 1 : 0;

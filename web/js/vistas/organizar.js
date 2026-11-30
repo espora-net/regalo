@@ -95,7 +95,7 @@ export async function muestra(ctx, token) {
       "section",
       { class: "bloque", "aria-labelledby": "invitacion" },
       h("h2", { id: "invitacion", tabindex: "-1" }, T("org.invitacion")),
-      h("p", {}, T("org.invitacion_texto")),
+      h("p", {}, T(`org.invitacion_texto.${datos.evento.grupo ?? "familia"}`)),
       datos.invitacion
         ? cajaEnlace({
             etiqueta: T("org.invitacion_etiqueta"),
