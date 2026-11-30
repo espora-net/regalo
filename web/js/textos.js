@@ -7,10 +7,6 @@ const es = {
   "cabecera.lema": "El amigo invisible de la familia",
   "cabecera.idioma": "Idioma",
   "pie.sin_anuncios": "Sin anuncios ni rastreadores",
-  "pie.grabado_alt":
-    "Grabado en tinta verde de la plaza de Cervantes de Alcalá de Henares: la estatua de Cervantes, el quiosco de la música, la torre de Santa María y cigüeñas en sus nidos y en vuelo.",
-  "pie.credito": "Grabado a partir de una foto de",
-  "pie.licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.es",
 
   "comun.cancelar": "Cancelar",
   "comun.aceptar": "Aceptar",
@@ -322,10 +318,6 @@ const en = {
   "cabecera.lema": "The family Secret Santa",
   "cabecera.idioma": "Language",
   "pie.sin_anuncios": "No ads, no trackers",
-  "pie.grabado_alt":
-    "Green-ink engraving of Plaza de Cervantes in Alcalá de Henares: the statue of Cervantes, the bandstand, the tower of Santa María and storks in their nests and in flight.",
-  "pie.credito": "Engraving based on a photo by",
-  "pie.licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
 
   "comun.cancelar": "Cancel",
   "comun.aceptar": "OK",
