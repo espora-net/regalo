@@ -1,6 +1,6 @@
-/* espora · estilo público (www.espora.net, regalo.espora.net).
-   El de Inicio en casa, sin depender de ella: papel, tinta verde, serif y la plaza de Cervantes viva al pie.
-   Se copia igual en cada sitio (no hay CDN común): espora.css, plaza.js, fuentes/, pie/ y plaza/. */
+/* espora · base visual pública, sin depender de casa ni de un CDN común.
+   Tipografía, papel y componentes compartidos; cada sitio define su paleta y el uso del pie.
+   No sincronizar el directorio completo: el paisaje vivo pertenece a www.espora.net. */
 
 @font-face { font-family: "Newsreader"; src: url(fuentes/newsreader-normal.woff2) format("woff2");
   font-weight: 300 600; font-style: normal; font-display: swap; }

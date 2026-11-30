@@ -1,5 +1,10 @@
 # Plaza de Cervantes: paisaje de tinta verde
 
+> **Archivo histórico (30/11/2026).** Regalo ya no carga este paisaje ni sus controles.
+> La versión activa, su modo nocturno y sus pruebas se mantienen en
+> [espora-net/web](https://github.com/espora-net/web/tree/master/estilo/plaza).
+> Lo que sigue describe el kit original conservado como referencia.
+
 Kit compartido por **www.espora.net** y **regalo.espora.net**. Su origen está en
 [`espora-net/regalo/web/estilo`](https://github.com/espora-net/regalo/tree/main/web/estilo).
 No consulta la casa, no pide geolocalización y no envía datos del visitante.

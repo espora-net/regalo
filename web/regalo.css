@@ -1,7 +1,9 @@
 /* Regalo · lo propio de esta web, encima de estilo/espora.css (que no se toca: es común a todo espora).
-   Tinta verde y papel como en el resto; el rojo del lacre solo para el sobre y el sorteo. */
+   Verde oliva propio y estable; el rojo del lacre solo para el sobre y el sorteo. */
 
 :root {
+  --papel: #f9faf2; --tinta: #3e5135; --suave: #647153; --acento: #627547;
+  --linea: #e1e6d2; --borde: #bbc6a2; --sombra: 62 81 53; --bien: #507036;
   --lacre: #9b2f2f;
   --lacre-oscuro: #7a2323;
   --sobre: #f6f1e6;
@@ -10,6 +12,9 @@
 }
 
 [hidden] { display: none !important; }
+
+.pie { margin-top: 1.5rem; padding-bottom: 1.4rem; }
+.pie-texto { padding-top: 1rem; border-top: 1px solid var(--linea); }
 
 /* ---------- Cabecera ---------- */
 .cabecera {

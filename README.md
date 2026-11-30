@@ -72,7 +72,7 @@ sobre anterior y aparece un aviso. Guarda tu borrador y vuelve a abrir tu enlace
 - Quien organiza solo ve los nombres, cuántas ideas tiene cada cual y si ya ha abierto su sobre.
 - Los enlaces llevan la llave detrás de la almohadilla (`#`), una parte que el navegador nunca manda a ningún
   servidor. La web no manda la dirección de origen (*referrer*) a nadie.
-- No hay cuentas, ni correos, ni cookies, ni analítica, ni recursos de terceros: las fuentes y el grabado se sirven
+- No hay cuentas, ni correos, ni cookies, ni analítica, ni recursos de terceros: las fuentes y los iconos se sirven
   desde la propia web.
 - Los datos se borran solos dos meses después de la fecha del sorteo, o a los seis meses si no tiene fecha. Quien
   organiza puede borrarlo todo antes.
@@ -150,7 +150,7 @@ regalo/
 │   ├── index.html            Una sola página con rutas en el fragmento: #, #crear, #o=…, #i=…, #p=…
 │   ├── config.js             Dirección de la API
 │   ├── regalo.css            Estilos propios (sobre, lacre, organización…)
-│   ├── estilo/               Kit común: tinta verde, fuentes, grabado y escena de la plaza
+│   ├── estilo/               Base tipográfica y componentes locales; el antiguo paisaje no se carga
 │   └── js/
 │       ├── cripto.js         HKDF, AES-GCM, ECDH/ECIES (compartido con el Worker)
 │       ├── sorteo.js         Desarreglo con exclusiones (compartido con el Worker)
@@ -166,14 +166,14 @@ regalo/
 │   ├── test/integracion/     vitest dentro de workerd con D1 local
 │   ├── test/e2e/             Playwright (Chromium) contra wrangler dev y la web
 │   └── wrangler.toml
-├── arte/                     Maestro y cartel del grabado, generador con Pillow
-├── pruebas/                  Pruebas del cielo, estaciones, cigüeñas y navegador
+├── arte/                     Archivo del maestro y cartel originales del paisaje, generador con Pillow
+├── pruebas/                  Identidad estable, idiomas y ausencia de paisaje en navegador
 └── .github/workflows/        pruebas.yml, api.yml, pages.yml
 ```
 
-La web no necesita instalar paquetes ni compilar. El motor astronómico, el catálogo estelar y la textura lunar van
-incluidos y se sirven desde el mismo origen. El Worker importa los módulos compartidos de `web/js/` y wrangler los
-empaqueta al desplegar; la escena del pie no forma parte de la API.
+La web no necesita instalar paquetes ni compilar. No descarga el motor astronómico, el catálogo estelar, la textura
+lunar ni las imágenes del antiguo pie. El Worker importa los módulos compartidos de `web/js/` y wrangler los
+empaqueta al desplegar; los cambios de identidad visual no forman parte de la API.
 
 ### API
 
@@ -270,56 +270,37 @@ ssh -L 8791:127.0.0.1:8791 -L 8792:127.0.0.1:8792 mac-mini
 # y abre http://127.0.0.1:8792/
 ```
 
-GitHub Actions pasa esas pruebas y las del paisaje en cada push y en cada pull request (`pruebas.yml`).
+GitHub Actions pasa esas pruebas y las de identidad visual en cada push y en cada pull request (`pruebas.yml`).
 
-### Paisaje compartido con espora.net
+### Identidad propia de las aplicaciones
 
-El kit de `web/estilo/` es el origen de las copias de Regalo y de www.espora.net. Se mantiene idéntico en ambos;
-`regalo.css` y `web.css` siguen siendo propios de cada sitio. El verde cambia la interfaz y el grabado, no el lacre rojo,
-los errores, las obras de arte ni las portadas.
+Desde el 30/11/2026, Regalo usa un **verde oliva ligeramente más cálido** que la web principal:
+papel `#f9faf2`, tinta `#3e5135` y acento `#627547`, definidos en `regalo.css`.
+La base tipográfica y los componentes de `estilo/espora.css` siguen siendo de Espora,
+pero la paleta de la aplicación es estable: no cambia con la hora ni con el modo oscuro del dispositivo.
+Se conservan el lacre rojo, los sobres, los controles y las dos lenguas.
 
-La plaza mira al sur. Sol, Luna y estrellas se calculan para sus coordenadas públicas; los astros al norte, bajo el
-horizonte o detrás de los edificios no se fuerzan a aparecer. Las cigüeñas vuelan con alas articuladas y regresan a
-las plataformas de sus nidos, no a las agujas; de noche descansan con la cabeza recogida. Los plátanos de paseo y
-los rosales tienen brotación, copas, flores y caída gradual de hojas. Es una ilustración estacional, no meteorología
-ni un censo de aves. Fuentes, licencias y detalles: [`web/estilo/plaza/ORIGEN.md`](web/estilo/plaza/ORIGEN.md).
+El pie es solo texto: enlace a Espora y aviso de ausencia de anuncios/rastreadores.
+`index.html` no incluye el grabado ni carga `plaza.js`: no hay lienzo, paisaje, barra horaria
+ni simulación día/noche, y tampoco se descargan sus recursos.
 
-Todas las cigüeñas empiezan en el nido. Vuelan de una en una, con descansos colectivos de 2–4 minutos entre
-aterrizaje y despegue; mientras están posadas miran, se acicalan y se desperezan suavemente.
-
-El pie tiene **Pausar/Animar paisaje** y **Sobre el paisaje**, también en inglés. Se carga cerca de la pantalla, se
-suspende fuera de ella y con la pestaña oculta, y respeta el movimiento reducido. Si no hay JavaScript o falla la
-carga, se conserva un grabado estático. La escena no lee ni modifica sorteos, enlaces, claves o ideas.
-
-La línea **Hora de Alcalá** simula otra hora de hoy, de 00:00 a 23:59; **Ahora** vuelve al reloj real. Funciona
-también en pausa, usa el huso de Alcalá y conserva la elección al cambiar el idioma. Las flechas desplazan
-cinco minutos y Re Pág/Av Pág una hora. No altera el reloj del navegador ni los formularios y se restablece al recargar.
+**No sincronizar la carpeta `estilo/` completa entre sitios.** El paisaje vivo y sus pruebas se mantienen ahora en
+[`espora-net/web`](https://github.com/espora-net/web). Los maestros, el generador y los recursos antiguos
+se conservan aquí como archivo del trabajo original, con sus licencias; no son parte de la interfaz activa.
 
 Pruebas en la máquina de desarrollo, desde la raíz de Regalo:
 
 ```sh
-node --test pruebas/plaza.test.mjs
 python3 -m http.server 8799 --bind 127.0.0.1 --directory web
 # En otra terminal; cerrar el servidor anterior al terminar:
-BASE=http://127.0.0.1:8799 PAGINA=/ node pruebas/plaza-browser.mjs
+BASE=http://127.0.0.1:8799 node pruebas/aplicacion-browser.mjs
+# Comprobación de solo lectura; no abre sorteos ni modifica datos:
+BASE=https://regalo.espora.net node pruebas/aplicacion-browser.mjs
 ```
 
-El navegador usa el Playwright de `api/`, ya instalado con las pruebas anteriores. Deja las estaciones y el resultado
-en `api/test-output/plaza/`. `BASE` y `PAGINA` permiten comprobar también espora.net sin cambiar el código.
-
-Los maestros están fuera de `web/`. Para regenerar los recursos, en la máquina de desarrollo, no en el cliente web:
-
-```sh
-python3 -m venv .venv-arte
-.venv-arte/bin/pip install -r arte/requirements.txt
-.venv-arte/bin/python arte/preparar-plaza.py
-```
-
-Para actualizar el cartel tras un cambio visual, con el servidor de la web abierto, ejecutar
-`BASE=http://127.0.0.1:8799 PAGINA=/ POSTER=1 node pruebas/plaza-browser.mjs`, copiar
-`api/test-output/plaza/plaza-poster.png` a `arte/plaza-poster.png` y volver a ejecutar el generador. Este extrae
-la máscara **del maestro limpio**, no del cartel con aves y hojas. Copiar después el kit a espora.net y publicar
-ambos repositorios. El entorno `.venv-arte/` no se versiona.
+El navegador usa el Playwright de `api/`, ya instalado con las pruebas anteriores.
+Comprueba escritorio/móvil, ES/EN, paleta idéntica de día y de noche, CSP y ausencia de peticiones
+del paisaje. Deja capturas en `api/test-output/aplicacion/` o en la carpeta indicada por `SALIDA`.
 
 ## Despliegue
 
@@ -369,11 +350,11 @@ Pages publica en paralelo a las pruebas, no espera su resultado: pásalas antes 
 - Fuentes [Newsreader](https://github.com/productiontype/Newsreader) e
   [Instrument Serif](https://github.com/Instrument/instrument-serif), con licencia SIL Open Font License 1.1
   (`web/estilo/fuentes/OFL-*.txt`).
-- El grabado del pie (la plaza de Cervantes de Alcalá de Henares) está hecho a partir de una foto de
+- El grabado archivado del antiguo pie (la plaza de Cervantes de Alcalá de Henares) está hecho a partir de una foto de
   [Raimundo Pastor](https://commons.wikimedia.org/wiki/File:Alcal%C3%A1_de_Henares_(RPS_08-11-2014)_Plaza_de_Cervantes.png),
   con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). El grabado se comparte con la
   misma licencia.
-- Cielo: Astronomy Engine (Don Cross, MIT), catálogo HYG 4.1 (David Nash, CC BY-SA 4.0) y albedo lunar LRO/LROC
+- Recursos históricos del cielo: Astronomy Engine (Don Cross, MIT), catálogo HYG 4.1 (David Nash, CC BY-SA 4.0) y albedo lunar LRO/LROC
   NASA/GSFC/ASU (dominio público salvo excepción, sin aval de NASA). Atribuciones y licencias completas en
   [`web/estilo/plaza/ORIGEN.md`](web/estilo/plaza/ORIGEN.md).
 
